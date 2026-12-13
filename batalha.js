@@ -133,7 +133,7 @@ $('ini').onclick=async()=>{ac=new(window.AudioContext||window.webkitAudioContext
 const volta=async()=>{await envia({});setTimeout(volta,900)};volta()};
 </script></html>`;
 
-http.createServer((req, res) => {
+http.createServer({ requestTimeout: 10000, headersTimeout: 5000 }, (req, res) => { if (abuso(req)) { res.writeHead(429); return res.end(); }
   if (req.method === 'POST' && req.url === '/api') {
     let corpo = '';
     req.on('data', c => { corpo += c; if (corpo.length > 2000) req.destroy(); });
@@ -224,3 +224,12 @@ acao = function (d) {
   if (maquina.size + pedidos.size > 100) return { erro: 'Servidor cheio' };
   return acaoJogo(d);
 };
+//ANTI
+function abuso(req) {
+  const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress).split(',').pop().trim();
+  const agora = Date.now();
+  if (!abuso.m || agora - abuso.t > 10000) { abuso.m = new Map(); abuso.t = agora; }
+  const n = (abuso.m.get(ip) || 0) + 1;
+  abuso.m.set(ip, n);
+  return n > 100 || abuso.m.size > 200;
+}
