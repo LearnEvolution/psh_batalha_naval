@@ -226,10 +226,10 @@ acao = function (d) {
 };
 //ANTI
 function abuso(req) {
-  const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress).split(',').pop().trim();
+  const ip = String(req.headers['cf-connecting-ip'] || req.headers['x-forwarded-for'] || req.socket.remoteAddress).split(',').pop().trim();
   const agora = Date.now();
   if (!abuso.m || agora - abuso.t > 10000) { abuso.m = new Map(); abuso.t = agora; }
   const n = (abuso.m.get(ip) || 0) + 1;
   abuso.m.set(ip, n);
-  return n > 100 || abuso.m.size > 200;
+  return n > 600 || abuso.m.size > 200;
 }
