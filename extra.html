@@ -1,0 +1,186 @@
+<style>
+html,body{overscroll-behavior:none}
+body{background:radial-gradient(circle at top,#12465c,#030d16) fixed}
+button{background:linear-gradient(#8fa1ab,#3d4d57);color:#fff;border:2px solid #c9a24a;border-radius:4px 22px 22px 4px;box-shadow:0 4px #111a20;text-transform:uppercase;font-size:14px}
+button:active{transform:translateY(3px);box-shadow:none}
+#aviso{position:fixed;top:40%;left:5%;right:5%;padding:16px;background:#8b1e14ee;border:3px solid #ffd36b;font:24px Impact;display:none;pointer-events:none}
+</style>
+<div id="aviso"></div><div><button id="tema"></button><button id="som">Mar: ligado</button></div><div id="placar"></div>
+<script>
+const TEMAS={'Clássico':['#1583a3','#06384f'],'Noite':['#173a6b','#020a1c'],'Pôr do sol':['#d9784a','#1d2f5e']};
+let tema=localStorage.tema||'Clássico',sel=-1,mar,ligado=true;
+const rotulo=()=>$('tema').textContent='Tema: '+tema;rotulo();
+$('tema').onclick=()=>{const n=Object.keys(TEMAS);tema=localStorage.tema=n[(n.indexOf(tema)+1)%n.length];rotulo()};
+const navioBase=navio;
+navio=function(g,s,morto){const w=s.l*50,t=performance.now();
+g.save();g.translate(s.x*50,s.y*50);if(s.v){g.translate(50,0);g.rotate(Math.PI/2)}
+g.strokeStyle='#ffffff66';g.lineWidth=2;for(let i=0;i<3;i++){g.beginPath();g.ellipse(w/2,25,w/2-2+i*3+Math.sin(t/400+i)*2,19+i*3,0,2,4.3);g.stroke()}g.restore();
+navioBase(g,s,morto);
+g.save();g.translate(s.x*50,s.y*50);if(s.v){g.translate(50,0);g.rotate(Math.PI/2)}
+g.fillStyle='#9b2d22';g.fillRect(8,36,w-40,3);g.fillStyle=morto?'#222':'#ffe58a';for(let x=w*.4;x<w*.6;x+=9)g.fillRect(x,19,4,3);
+if(!morto){g.strokeStyle='#e8f4f2';g.lineWidth=2;g.beginPath();g.moveTo(w/2,27);g.lineTo(w/2+Math.cos(t/300)*11,27+Math.sin(t/300)*11);g.stroke()}g.restore()};
+desenha=function(cv,t){const g=cv.getContext('2d'),c=TEMAS[tema],gr=g.createLinearGradient(0,0,200,500);gr.addColorStop(0,c[0]);gr.addColorStop(1,c[1]);g.fillStyle=gr;g.fillRect(0,0,cv.width,cv.width);
+for(let k=0;k<2;k++){g.strokeStyle=k?'#ffffff18':'#bff0ff30';g.lineWidth=k?7:2;for(let y=12;y<cv.width;y+=25){g.beginPath();for(let x=0;x<=cv.width;x+=20)g.lineTo(x,y+k*9+Math.sin(x/(35+k*20)+t/(500+k*300)*(k?-1:1)+y)*5);g.stroke()}}
+g.fillStyle='#fff';for(let i=0;i<30;i++){g.globalAlpha=Math.max(0,Math.sin(t/600+i*7));g.fillRect(i*137%cv.width,i*211%cv.width,3,2)}g.globalAlpha=1;
+g.strokeStyle='#ffffff30';g.lineWidth=1;for(let i=50;i<cv.width;i+=50){g.strokeRect(i,-1,0,cv.width+2);g.strokeRect(-1,i,cv.width+2,0)}
+const jogo=est&&est.frota&&est.rivalPronto,meu=cv.id==='mini'||!jogo,tiros=!jogo?[]:meu?est.deles:est.meus;
+(meu?frota:est.afundados).forEach(s=>navio(g,s,!meu||cel(s).every(c=>tiros.some(a=>a[0]===c))));
+tiros.forEach(([c,a],n)=>{const x=c%N*50+25,y=(c/N|0)*50+25;
+if(a){for(let i=0;i<4;i++){const f=(t/1400+i/4+c)%1;g.fillStyle='rgba(60,60,60,'+(.6-f*.6)+')';g.beginPath();g.arc(x+f*12,y-f*34,6+f*10,0,7);g.fill()}
+for(let i=0;i<3;i++){g.fillStyle=['#e8361acc','#ff9d1ecc','#fff3a0'][i];g.beginPath();g.arc(x,y-i*4,15-i*5+Math.sin(t/80+i+c)*2,0,7);g.fill()}}
+else{g.strokeStyle='#fffc';g.lineWidth=3;g.beginPath();g.arc(x,y,9+Math.sin(t/300+c)*2,0,7);g.stroke()}
+if(n===tiros.length-1){g.strokeStyle='#ffd36b';g.lineWidth=2;g.strokeRect(x-22,y-22,44,44)}});
+for(const p of parts)if(p.cv===cv.id){g.fillStyle=p.cor;g.fillRect(p.x,p.y,6,6)}};
+const toque=$('mar').onclick;
+$('mar').onclick=e=>{if(!est||est.frota)return toque(e);
+const b=$('mar').getBoundingClientRect(),c=((e.clientY-b.top)/b.height*N|0)*N+((e.clientX-b.left)/b.width*N|0),i=frota.findIndex(s=>cel(s).includes(c));
+if(i<0)return toque(e);sel=i;girar(i)};
+function girar(i){const s=frota[i],n={l:s.l,x:s.x,y:s.y,v:!s.v};n.x=Math.min(n.x,N-(n.v?1:n.l));n.y=Math.min(n.y,N-(n.v?n.l:1));
+frota.splice(i,1);const ok=cabe(n);frota.splice(i,0,ok?n:s);$('msg').textContent=ok?'Navio girado':'Sem espaço para girar aqui'}
+$('gira').onclick=()=>{if(frota[sel])girar(sel);else{vertical=!vertical;$('gira').textContent=vertical?'Girar: em pé':'Girar: deitado'}};
+const trataBase=trata;
+trata=function(r){const antes=est;trataBase(r);if(r.erro)return;
+if(antes&&r.afundados.length>antes.afundados.length&&r.fim===null){const s=r.afundados.find(a=>!antes.afundados.some(b=>b.x===a.x&&b.y===a.y));if(s){$('aviso').textContent='🔥 Você afundou um navio de '+s.l+' casas!';$('aviso').style.display='block';setTimeout(()=>$('aviso').style.display='none',2500)}}
+const n=r.meus.length;$('placar').textContent=n?'Tiros: '+n+' | Precisão: '+Math.round(r.meus.filter(a=>a[1]).length/n*100)+'%':''};
+function ondas(){const n=ac.sampleRate*4,buf=ac.createBuffer(1,n,ac.sampleRate),d=buf.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;
+const s=ac.createBufferSource(),f=ac.createBiquadFilter(),lfo=ac.createOscillator(),q=ac.createGain();mar=ac.createGain();s.buffer=buf;s.loop=true;f.type='lowpass';f.frequency.value=380;mar.gain.value=.07;lfo.frequency.value=.13;q.gain.value=.04;lfo.connect(q).connect(mar.gain);s.connect(f).connect(mar).connect(ac.destination);s.start();lfo.start()}
+const entrar=$('ini').onclick;$('ini').onclick=()=>{entrar();ondas()};
+$('som').onclick=()=>{if(!ac)return;ligado=!ligado;ligado?ondas():mar.disconnect();$('som').textContent='Mar: '+(ligado?'ligado':'desligado')};
+</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Ops+One&display=swap">
+<style>
+body>small,h1,#aviso{display:none!important}
+.marca{display:flex;align-items:center;gap:6px;padding:8px 12px;font-weight:bold;color:#cfe0e8}
+.marca b{background:linear-gradient(135deg,#f4f7f8,#7c8d97);color:#0b1a24;border:1px solid #c9a24a;border-radius:4px;padding:2px 6px;font-size:12px}
+.titulo{font:36px 'Black Ops One',Impact,sans-serif;background:linear-gradient(#fff 20%,#8d9ea8 52%,#e8eef0 60%,#56656f);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #000);margin:4px}
+button{background:radial-gradient(circle at 8px 50%,#dfe6e9 2px,#1b2227 4px,transparent 5px),radial-gradient(circle at calc(100% - 8px) 50%,#dfe6e9 2px,#1b2227 4px,transparent 5px),linear-gradient(#6d777d,#3a4247 48%,#252b2f 52%,#495258);color:#eef3f5;border:2px solid #11161a;border-radius:3px;padding:13px 20px;font:15px 'Black Ops One',Impact,sans-serif;text-shadow:0 2px #000;box-shadow:inset 0 1px #c5d0d6,inset 0 -2px #000,0 4px 0 #0b0f12,0 7px 10px #0009}
+#entrada{position:fixed;inset:0;z-index:5;overflow:auto;background:radial-gradient(circle at top,#1d5570,#030d16)}
+#entrada .caixa{margin:6vh auto;width:min(88vw,360px);padding:18px;border:3px solid #6d777d;border-radius:8px;background:#0b1a24dd;box-shadow:0 10px 30px #000}
+#entrada input{box-sizing:border-box;width:100%;margin:8px 0 14px;padding:13px;font-size:18px;text-align:center;background:#06131c;color:#fff;border:2px solid #6d777d;border-radius:4px}
+#duelo{font:18px 'Black Ops One',Impact;color:#ffd36b;margin:4px}
+</style>
+<script>
+const MARCA='<div class="marca"><svg width="46" height="46" viewBox="0 0 46 46"><path stroke="#c07a45" stroke-width="5" stroke-dasharray="4 5" fill="none" d="M7 4H39M7 42H39M4 7V39M42 7V39"/><rect x="8" y="8" width="30" height="30" fill="#3fe60c"/><text x="23" y="28" text-anchor="middle" font-size="12" font-weight="bold" fill="#06130a">PSH</text></svg>PSH.Evolution</div>';
+let nome=localStorage.nome||'',salaEsc=sala,vitorias=+localStorage.vitorias||0;
+const patente=()=>['Marujo','Cabo','Sargento','Capitão','Almirante'][Math.min(4,vitorias/3|0)];
+document.body.insertAdjacentHTML('afterbegin',MARCA+'<div class="titulo">BATALHA NAVAL</div><div id="duelo"></div>');
+document.body.insertAdjacentHTML('beforeend','<div id="entrada">'+MARCA+'<div class="caixa"><div class="titulo">BATALHA NAVAL</div><p id="pat"></p>Seu nome de comandante<input id="nm" maxlength="14">Sala de combate<input id="sl" maxlength="20">Nível<select id="nv"><option value="facil">Fácil: 5 navios</option><option value="medio">Médio: 8 navios</option><option value="dificil">Difícil: 12 navios</option></select><button id="zarpar">⚓ Zarpar</button></div></div>');
+$('nm').value=nome;$('sl').value=sala;$('pat').textContent='Patente: '+patente()+' | Vitórias: '+vitorias;
+$('zarpar').onclick=()=>{nome=$('nm').value.trim();if(!nome){$('nm').focus();return}localStorage.nome=nome;nivel=$('nv').value;salaEsc=$('sl').value.trim()||'mar';$('entrada').remove();$('ini').click()};
+const envioBase=envia;envia=function(extra){return envioBase({nome,sala:salaEsc,nivel,...extra})};
+const trataNome=trata;
+trata=function(r){const antes=est;trataNome(r);if(r.erro)return;
+$('duelo').textContent=nome+' ⚔ '+(r.nomeRival||'aguardando rival');
+if(antes&&antes.fim===null&&r.fim===true)localStorage.vitorias=++vitorias};
+</script>
+<style>
+[hidden]{display:none!important}
+.marca{text-shadow:0 0 10px #3fe60c;color:#fff;font-size:18px}
+#entrada select{width:100%;margin:8px 0 14px;padding:12px;font-size:16px;background:#06131c;color:#fff;border:2px solid #6d777d}
+#mar{width:min(96vw,56vh)}
+#base{display:flex;gap:8px;align-items:flex-start;padding:0 8px}
+#botoes{display:flex;flex-direction:column;gap:10px;width:46%}
+#botoes #arr{display:flex;flex-direction:column;gap:10px}
+#botoes button{width:100%;margin:0;padding:11px 14px;font-size:13px}
+#base #mini{width:50%;margin:0 0 0 auto}
+</style>
+<script>
+let nivel='facil';
+const NIVEIS={facil:[10,[5,4,3,3,2]],medio:[12,[5,4,4,3,3,3,2,2]],dificil:[15,[5,5,4,4,3,3,3,3,2,2,2,2]]};
+const base=document.createElement('div'),bt=document.createElement('div');base.id='base';bt.id='botoes';
+bt.append($('arr'),$('rev'),$('tema'),$('som'));base.append(bt,$('mini'));$('jogo').append(base);
+$('nv').value=localStorage.nivel||'facil';$('nv').onchange=()=>localStorage.nivel=$('nv').value;
+const trataNivel=trata;
+trata=function(r){if(r.nivel){const [n,f]=NIVEIS[r.nivel];if(n!==N){N=n;FROTA=f;NOMES=f.map(l=>'navio de '+l+' casas');frota=[];sel=-1;$('mar').width=$('mini').width=n*50}}trataNivel(r)};
+</script>
+<!--compacto-->
+<style>
+.marca{padding:3px 8px;gap:5px;font-size:12px;text-shadow:0 0 5px #3fe60c}
+.marca svg{width:22px;height:22px}
+.titulo{font-size:20px;margin:0;letter-spacing:2px}
+#duelo{font-size:12px;margin:1px}
+#msg{min-height:0;font-size:12px;padding:2px 6px}
+#mar{width:min(94vw,44dvh);margin:3px auto;border-width:2px}
+#base{justify-content:space-between;gap:6px;padding:0 6px}
+#base #mini{width:min(46vw,25dvh);margin:0;border-width:2px;flex:none}
+#botoes,#botoes #arr{gap:6px}
+#botoes{flex:1;min-width:0}
+#botoes button{padding:5px 14px;min-height:28px;font:bold 12px sans-serif-condensed,'Arial Narrow',sans-serif;letter-spacing:1px}
+#placar{font-size:11px}
+</style>
+<!--v5-->
+<style>
+#mar{width:min(94vw,44dvh)}
+#base{flex-direction:column;align-items:center;gap:5px}
+#base #mini{order:-1;width:min(40vw,20dvh);margin:0 auto}
+#botoes{flex-direction:row;flex-wrap:wrap;justify-content:center;width:100%}
+#botoes #arr{flex-direction:row;justify-content:center;width:100%}
+#botoes #arr[hidden]{display:none}
+#botoes button{width:auto;flex:1;max-width:32%}
+</style>
+<script>
+const desenhaNivel=desenha;
+desenha=function(cv,t){if(cv.width!==N*50||cv.height!==N*50)cv.width=cv.height=N*50;desenhaNivel(cv,t)};
+</script>
+<!--v6-->
+<style>
+#mar{width:min(94vw,42dvh)}
+#jogo #mini{display:block!important;width:min(42vw,21dvh);height:min(42vw,21dvh);margin:4px auto;border:2px solid #c9a24a}
+</style>
+<script>
+$('mar').after($('mini'));
+</script>
+<!--v8-->
+<style>#painel{position:fixed;left:4%;right:4%;bottom:8px;z-index:4;padding:8px;background:#0b1a24f2;border:2px solid #c9a24a;border-radius:8px}#painel button{font-size:12px;padding:8px 12px;margin:4px}</style>
+<div id="painel" hidden></div>
+<script>
+let cpu=false,novo=false,chave='';
+const zar=$('zarpar'),ir=zar.onclick;zar.textContent='Entrar';
+zar.insertAdjacentHTML('afterend',' <button id="maq">Contra a máquina</button>');
+zar.onclick=()=>{cpu=false;novo=true;ir()};
+$('maq').onclick=()=>{cpu=true;novo=true;ir()};
+const minhaSala=()=>cpu?'~'+id.slice(0,18):salaEsc;
+const envioV8=envia;
+envia=function(extra){const d={base:salaEsc,cpu,sala:minhaSala(),novo,...extra};novo=false;return envioV8(d)};
+function painel(texto,botoes=[]){const k=texto+botoes.map(b=>b[0]);if(k===chave)return;chave=k;const p=$('painel');p.hidden=!texto;p.textContent=texto;p.append(document.createElement('br'));
+for(const [t,f] of botoes){const b=document.createElement('button');b.textContent=t;b.onclick=f;p.append(b)}}
+function mudar(m){cpu=m;novo=true;est=null;vistos=null;frota=[];parts=[];sel=-1;painel('')}
+const trataV8=trata;
+trata=function(r){
+if(r.ir){if(r.nivel in NIVEIS)nivel=r.nivel;mudar(false);return}
+if(r.ocupado){if(cpu)return;est=null;$('msg').textContent='Aguardando '+r.ocupado;
+painel(r.ocupado+(r.adiado?' pediu para você esperar':' está jogando. Convite enviado'),[['Jogar com a máquina enquanto espero',()=>mudar(true)]]);return}
+if(r.sala&&r.sala!==minhaSala())return;
+const q=r.desafio;
+if(q){const b=[['Aceitar',()=>envia({a:'aceitar'})]];if(!q.adiado)b.push(['Pedir para esperar',()=>envia({a:'esperar'})]);painel(q.nome+(q.adiado?' está esperando':' quer combater'),b)}else painel('');
+trataV8(r)};
+</script>
+<!--v9-->
+<style>
+#rev{display:none!important}
+#fim,#menu{position:fixed;left:0;right:0;z-index:6;text-align:center}
+#fim{top:0;bottom:0;background:#000a;overflow:hidden}
+#fim h2{margin-top:42vh;font:42px 'Black Ops One',Impact;color:#ffd36b;text-shadow:0 4px #000}
+#fim i{position:absolute;top:-20px;width:9px;height:14px;animation:cai 2.5s linear infinite}
+@keyframes cai{to{transform:translateY(105vh) rotate(720deg)}}
+#menu{top:30%;margin:0 6%;padding:14px;background:#0b1a24f5;border:3px solid #c9a24a;border-radius:8px}
+#menu button{display:block;width:100%;margin:10px 0}
+</style>
+<div id="fim" hidden></div><div id="menu" hidden></div>
+<script>
+let festa=0;
+function fechaFim(){clearTimeout(festa);festa=0;$('fim').hidden=true;document.documentElement.style.filter=''}
+function menu(){const m=$('menu');m.hidden=false;m.textContent='E agora, comandante?';
+for(const [t,f] of [['Revanche',()=>$('rev').onclick()],[cpu?'Jogar com amigo':'Jogar com a máquina',()=>mudar(!cpu)],['Tela inicial',()=>location.reload()]]){const b=document.createElement('button');b.textContent=t;b.onclick=()=>{m.hidden=true;f()};m.append(b)}}
+function final(venceu){const f=$('fim');f.hidden=false;f.innerHTML='<h2>'+(venceu?'VOCÊ VENCEU!':'VOCÊ PERDEU')+'</h2>';
+if(venceu)for(let i=0;i<100;i++){const c=document.createElement('i');c.style.cssText='left:'+Math.random()*100+'%;background:hsl('+i*47+',90%,60%);animation-delay:-'+Math.random()*2.5+'s';f.append(c)}
+else document.documentElement.style.filter='grayscale(1)';
+festa=setTimeout(()=>{fechaFim();menu()},5000)}
+const trataV9=trata;
+trata=function(r){const antes=est;trataV9(r);
+if(r.ocupado||r.ir){fechaFim();$('menu').hidden=true;return}
+if(r.erro||(r.sala&&r.sala!==minhaSala()))return;
+if(r.fim===null){fechaFim();$('menu').hidden=true}
+else if(antes&&antes.fim===null)festa=setTimeout(()=>final(r.fim),1200);
+else if(!festa&&$('menu').hidden)menu()};
+</script>
