@@ -1,7 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="240" viewBox="0 0 900 240">
-<defs><linearGradient id="m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#8d9ea8"/><stop offset="1" stop-color="#e8eef0"/></linearGradient></defs>
-<rect width="900" height="240" rx="16" fill="#06283a"/>
-<path d="M0 190q75-30 150 0t150 0t150 0t150 0t150 0t150 0V240H0Z" fill="#1583a3"/>
-<text x="450" y="115" text-anchor="middle" font-family="Impact,Arial Black,sans-serif" font-size="78" letter-spacing="5" fill="url(#m)">BATALHA NAVAL</text>
-<text x="450" y="160" text-anchor="middle" font-family="Verdana,sans-serif" font-size="22" fill="#e0b04a">PSH.Evolution • multiplayer numa TV box</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="260" viewBox="0 0 900 260">
+<style>.o{animation:o 6s linear infinite}.n{animation:n 16s linear infinite}@keyframes o{to{transform:translateX(-300px)}}@keyframes n{from{transform:translateX(-160px)}to{transform:translateX(960px)}}</style>
+<defs><linearGradient id="m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#8d9ea8"/><stop offset="1" stop-color="#ffd36b"/></linearGradient></defs>
+<rect width="900" height="260" fill="#06283a"/>
+<text x="450" y="105" text-anchor="middle" font-family="Impact,Arial Black,sans-serif" font-size="80" letter-spacing="6" fill="url(#m)">BATALHA NAVAL</text>
+<text x="450" y="145" text-anchor="middle" font-family="Verdana,sans-serif" font-size="22" fill="#3fe60c">PSH.Evolution</text>
+<g class="n"><path d="M0 188H140L120 212H18Z" fill="#aab8bf"/><path d="M45 188v-18h45v18M62 170v-18h8v18" fill="#77868e" stroke="#77868e"/></g>
+<path class="o" d="M0 210q75-30 150 0t150 0t150 0t150 0t150 0t150 0t150 0t150 0V260H0Z" fill="#1583a3" opacity=".9"/>
 </svg>
