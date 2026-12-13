@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="240" viewBox="0 0 900 240">
+<defs><linearGradient id="m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#8d9ea8"/><stop offset="1" stop-color="#e8eef0"/></linearGradient></defs>
+<rect width="900" height="240" rx="16" fill="#06283a"/>
+<path d="M0 190q75-30 150 0t150 0t150 0t150 0t150 0t150 0V240H0Z" fill="#1583a3"/>
+<text x="450" y="115" text-anchor="middle" font-family="Impact,Arial Black,sans-serif" font-size="78" letter-spacing="5" fill="url(#m)">BATALHA NAVAL</text>
+<text x="450" y="160" text-anchor="middle" font-family="Verdana,sans-serif" font-size="22" fill="#e0b04a">PSH.Evolution • multiplayer numa TV box</text>
+</svg>

@@ -212,3 +212,15 @@ acao = function (d) {
   r.sala = base;
   return r;
 };
+//SEG
+const acaoJogo = acao;
+setInterval(() => {
+  for (const mapa of [maquina, pedidos]) mapa.forEach((v, k) => { if (!vivo(v)) mapa.delete(k); });
+  salas.forEach((s, n) => { if (Date.now() - s.t > 300000) salas.delete(n); });
+}, 10000);
+acao = function (d) {
+  if (!d || typeof d !== 'object') return { erro: 'Pedido inválido' };
+  if (d.a === 'criar') d.a = undefined;
+  if (maquina.size + pedidos.size > 100) return { erro: 'Servidor cheio' };
+  return acaoJogo(d);
+};
