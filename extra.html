@@ -184,3 +184,20 @@ if(r.fim===null){fechaFim();$('menu').hidden=true}
 else if(antes&&antes.fim===null)festa=setTimeout(()=>final(r.fim),1200);
 else if(!festa&&$('menu').hidden)menu()};
 </script>
+<!--v10-->
+<style>
+#entrada{padding-bottom:150px}
+#cena{position:fixed;left:0;bottom:0;width:100%;height:150px;pointer-events:none}
+#cena .o{animation:onda 6s linear infinite}#cena .o2{animation:onda 10s linear infinite reverse}
+#cena .b{animation:navega 16s linear infinite}
+@keyframes onda{to{transform:translateX(-200px)}}
+@keyframes navega{from{transform:translateX(-160px)}to{transform:translateX(420px)}}
+#entrada .titulo{animation:brilho 2.5s ease-in-out infinite alternate}
+@keyframes brilho{to{filter:drop-shadow(0 0 12px #ffd36b)}}
+</style>
+<script>
+const onda=(y,cor,c)=>'<path class="'+c+'" fill="'+cor+'" d="M0 '+y+'q50-24 100 0'+'t100 0'.repeat(6)+'V150H0Z"/>';
+if($('entrada'))$('entrada').insertAdjacentHTML('beforeend','<svg id="cena" viewBox="0 0 400 150" preserveAspectRatio="none">'+onda(85,'#0e5a78','o2')+'<g class="b"><path d="M0 80H130L110 108H18Z" fill="#aab8bf"/><path d="M40 80V62H86V80M58 62V42" stroke="#77868e" stroke-width="6" fill="#77868e"/><path d="M61 43L84 50L61 57Z" fill="#c0392b"/></g>'+onda(104,'#1583a3','o')+'</svg>');
+$('gira').textContent='⚓ Voltar';
+$('gira').onclick=()=>location.reload();
+</script>
