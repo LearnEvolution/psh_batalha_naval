@@ -13,28 +13,28 @@
 </div>
 
 ## 🌊 O jogo
-Posicione sua frota, chame um amigo e afunde os navios dele. Sem instalar nada: é só abrir no celular.
+Posicione sua frota, chame um amigo e afunde os navios dele. É só abrir no celular, sem instalar nada.
 
-| 🟢 Fácil | 🟡 Médio | 🔴 Difícil |
+| Nível | Navios | Tabuleiro |
 |:-:|:-:|:-:|
-| 5 navios · 10×10 | 8 navios · 12×12 | 12 navios · 15×15 |
+| 🟢 Fácil | 5 | 10×10 |
+| 🟡 Médio | 8 | 12×12 |
+| 🔴 Difícil | 12 | 15×15 |
+| 🟣 Insano | 5 | 18×18 |
 
 ## ⚓ Destaques
-- 👥 **Duelo** em tempo quase real, com convite
-- 🤖 **Máquina** que persegue navios atingidos
-- 💥 **Imersão**: explosões, som do mar, 3 temas
-- 🏆 **Patentes**, confetes e tela de derrota em preto e branco
+- 👥 Duelo com salas e convite
+- 🤖 Partida contra a máquina
+- 💥 Explosões, som do mar e 3 temas
+- 🎵 Música, emojis e confetes no final
+- 🏆 Patentes por vitórias
 
 ## 🧭 Como funciona
 ```mermaid
 flowchart LR
-  A[📱 Jogador 1] <--> S((⚙️ Servidor Node.js))
+  A[📱 Jogador 1] <--> S((⚙️ Node.js))
   B[📱 Jogador 2] <--> S
-  S --> R[📜 Regras validadas]
 ```
-
-## 🚪 Salas
-Quem digita o mesmo nome joga junto. Quem entra primeiro escolhe o nível.
 
 ## 🛠️ Tecnologias
 Node.js sem dependências · Canvas · Web Audio API
