@@ -1,6 +1,6 @@
 // Batalha Naval PSH.Evolution - rodar: node batalha.js  (porta 3006, sem npm install)
 const http = require('http');
-const NIVEIS = {facil:[10,[5,4,3,3,2]],medio:[12,[5,4,4,3,3,3,2,2]],dificil:[15,[5,5,4,4,3,3,3,3,2,2,2,2]]};
+const NIVEIS = {facil:[10,[5,4,3,3,2]],medio:[12,[5,4,4,3,3,3,2,2]],insano:[18,[5,4,2,2,2]],dificil:[15,[5,5,4,4,3,3,3,3,2,2,2,2]]};
 let N = 10, FROTA = NIVEIS.facil[1];
 const salas = new Map();
 
@@ -19,7 +19,7 @@ function acao(d) {
   let sala = salas.get(nome);
   if (!sala || sala.p.every(p => Date.now() - p.visto > 60000)) {
     if (salas.size >= 30) return { erro: 'Muitas salas abertas. Tente depois.' };
-    salas.set(nome, sala = { p: [], vez: 0, fim: null, nivel: ['facil','medio','dificil'].includes(d.nivel) ? d.nivel : 'facil' });
+    salas.set(nome, sala = { p: [], vez: 0, fim: null, nivel: ['facil','medio','dificil','insano'].includes(d.nivel) ? d.nivel : 'facil' });
   }
   sala.t = Date.now(); [N, FROTA] = NIVEIS[sala.nivel];
   const id = String(d.id || '').slice(0, 40);
