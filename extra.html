@@ -201,3 +201,30 @@ if($('entrada'))$('entrada').insertAdjacentHTML('beforeend','<svg id="cena" view
 $('gira').textContent='⚓ Voltar';
 $('gira').onclick=()=>location.reload();
 </script>
+<!--v11-->
+<style>
+#emo{position:absolute;top:22vh;left:0;right:0;font-size:96px}
+.feliz{animation:pula .7s ease-in-out infinite alternate}
+.triste{animation:chora 1.2s ease-in-out infinite alternate}
+@keyframes pula{to{transform:translateY(-22px) scale(1.15) rotate(10deg)}}
+@keyframes chora{from{transform:rotate(-12deg)}to{transform:translateY(10px) rotate(12deg)}}
+#saiu{position:fixed;top:30%;left:6%;right:6%;z-index:5;padding:14px;background:#0b1a24f5;border:3px solid #c9a24a;border-radius:8px}
+</style>
+<div id="saiu" hidden><p>Seu adversário desistiu</p><button id="esp">Esperar</button> <button id="sai">Sair</button></div>
+<script>
+const finalBase=final;
+final=function(v){finalBase(v);
+const e=document.createElement('div');e.id='emo';e.className=v?'feliz':'triste';e.textContent=v?'🥳':'😭';$('fim').append(e);
+const notas=v?[523,659,784,1047,784,1047,880,988,1047,784,880,1047,1175,1047,1319,1047]:[392,370,349,330,330,311,294,262];
+const passo=v?.25:.5;
+notas.forEach((f,i)=>{nota(f,.9+i*passo,passo*.95,v?'square':'triangle',v?.1:.25);nota(f/2,.9+i*passo,passo,'sine',.2)})};
+let teve=false,esperando=false;
+$('esp').onclick=()=>{esperando=true;$('saiu').hidden=true};
+$('sai').onclick=()=>location.reload();
+const trataV11=trata;
+trata=function(r){trataV11(r);
+if(cpu||r.ocupado||r.ir){teve=esperando=false;$('saiu').hidden=true;return}
+if(r.erro||r.sala!==minhaSala())return;
+if(r.rival){teve=true;esperando=false;$('saiu').hidden=true}
+else if(teve&&!esperando&&r.fim===null)$('saiu').hidden=false};
+</script>
