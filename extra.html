@@ -1,15 +1,8 @@
-<style>
-html,body{overscroll-behavior:none}
-body{background:radial-gradient(circle at top,#12465c,#030d16) fixed}
-button{background:linear-gradient(#8fa1ab,#3d4d57);color:#fff;border:2px solid #c9a24a;border-radius:4px 22px 22px 4px;box-shadow:0 4px #111a20;text-transform:uppercase;font-size:14px}
-button:active{transform:translateY(3px);box-shadow:none}
-#aviso{position:fixed;top:40%;left:5%;right:5%;padding:16px;background:#8b1e14ee;border:3px solid #ffd36b;font:24px Impact;display:none;pointer-events:none}
-</style>
 <div id="aviso"></div><div><button id="tema"></button><button id="som">Mar: ligado</button></div><div id="placar"></div>
 <script>
-const TEMAS={'Clássico':['#1583a3','#06384f'],'Noite':['#173a6b','#020a1c'],'Pôr do sol':['#d9784a','#1d2f5e']};
-let tema=localStorage.tema||'Clássico',sel=-1,mar,ligado=true;
-const rotulo=()=>$('tema').textContent='Tema: '+tema;rotulo();
+const TEMAS={'Oceano':['#13597a','#061c2e','#d4a64a'],'Patrulha noturna':['#163150','#040a14','#38bdf8'],'Alvorada':['#a8604f','#1a2142','#f2b872']};
+let tema=TEMAS[localStorage.tema]?localStorage.tema:'Oceano',sel=-1,mar,ligado=true;
+const rotulo=()=>{$('tema').textContent='Tema: '+tema;document.documentElement.style.setProperty('--ouro',TEMAS[tema][2])};rotulo();
 $('tema').onclick=()=>{const n=Object.keys(TEMAS);tema=localStorage.tema=n[(n.indexOf(tema)+1)%n.length];rotulo()};
 const navioBase=navio;
 navio=function(g,s,morto){const w=s.l*50,t=performance.now();
@@ -48,17 +41,6 @@ const entrar=$('ini').onclick;$('ini').onclick=()=>{entrar();ondas()};
 $('som').onclick=()=>{if(!ac)return;ligado=!ligado;ligado?ondas():mar.disconnect();$('som').textContent='Mar: '+(ligado?'ligado':'desligado')};
 </script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Ops+One&display=swap">
-<style>
-body>small,h1,#aviso{display:none!important}
-.marca{display:flex;align-items:center;gap:6px;padding:8px 12px;font-weight:bold;color:#cfe0e8}
-.marca b{background:linear-gradient(135deg,#f4f7f8,#7c8d97);color:#0b1a24;border:1px solid #c9a24a;border-radius:4px;padding:2px 6px;font-size:12px}
-.titulo{font:36px 'Black Ops One',Impact,sans-serif;background:linear-gradient(#fff 20%,#8d9ea8 52%,#e8eef0 60%,#56656f);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #000);margin:4px}
-button{background:radial-gradient(circle at 8px 50%,#dfe6e9 2px,#1b2227 4px,transparent 5px),radial-gradient(circle at calc(100% - 8px) 50%,#dfe6e9 2px,#1b2227 4px,transparent 5px),linear-gradient(#6d777d,#3a4247 48%,#252b2f 52%,#495258);color:#eef3f5;border:2px solid #11161a;border-radius:3px;padding:13px 20px;font:15px 'Black Ops One',Impact,sans-serif;text-shadow:0 2px #000;box-shadow:inset 0 1px #c5d0d6,inset 0 -2px #000,0 4px 0 #0b0f12,0 7px 10px #0009}
-#entrada{position:fixed;inset:0;z-index:5;overflow:auto;background:radial-gradient(circle at top,#1d5570,#030d16)}
-#entrada .caixa{margin:6vh auto;width:min(88vw,360px);padding:18px;border:3px solid #6d777d;border-radius:8px;background:#0b1a24dd;box-shadow:0 10px 30px #000}
-#entrada input{box-sizing:border-box;width:100%;margin:8px 0 14px;padding:13px;font-size:18px;text-align:center;background:#06131c;color:#fff;border:2px solid #6d777d;border-radius:4px}
-#duelo{font:18px 'Black Ops One',Impact;color:#ffd36b;margin:4px}
-</style>
 <script>
 const MARCA='<div class="marca"><svg width="46" height="46" viewBox="0 0 46 46"><path stroke="#c07a45" stroke-width="5" stroke-dasharray="4 5" fill="none" d="M7 4H39M7 42H39M4 7V39M42 7V39"/><rect x="8" y="8" width="30" height="30" fill="#3fe60c"/><text x="23" y="28" text-anchor="middle" font-size="12" font-weight="bold" fill="#06130a">PSH</text></svg>PSH.Evolution</div>';
 let nome=localStorage.nome||'',salaEsc=sala,vitorias=+localStorage.vitorias||0;
@@ -66,24 +48,13 @@ const patente=()=>['Marujo','Cabo','Sargento','Capitão','Almirante'][Math.min(4
 document.body.insertAdjacentHTML('afterbegin',MARCA+'<div class="titulo">BATALHA NAVAL</div><div id="duelo"></div>');
 document.body.insertAdjacentHTML('beforeend','<div id="entrada">'+MARCA+'<div class="caixa"><div class="titulo">BATALHA NAVAL</div><p id="pat"></p>Seu nome de comandante<input id="nm" maxlength="14">Sala de combate<input id="sl" maxlength="20">Nível<select id="nv"><option value="facil">Fácil: 5 navios</option><option value="medio">Médio: 8 navios</option><option value="dificil">Difícil: 12 navios</option></select><button id="zarpar">⚓ Zarpar</button></div></div>');
 $('nm').value=nome;$('sl').value=sala;$('pat').textContent='Patente: '+patente()+' | Vitórias: '+vitorias;
-$('zarpar').onclick=()=>{nome=$('nm').value.trim();if(!nome){$('nm').focus();return}localStorage.nome=nome;nivel=$('nv').value;salaEsc=$('sl').value.trim()||'mar';$('entrada').remove();$('ini').click()};
+$('zarpar').onclick=()=>{nome=$('nm').value.trim();if(!nome){$('nm').focus();return}localStorage.nome=nome;nivel=$('nv').value;salaEsc=$('sl').value.trim();$('entrada').remove();$('ini').click()};
 const envioBase=envia;envia=function(extra){return envioBase({nome,sala:salaEsc,nivel,...extra})};
 const trataNome=trata;
 trata=function(r){const antes=est;trataNome(r);if(r.erro)return;
 $('duelo').textContent=nome+' ⚔ '+(r.nomeRival||'aguardando rival');
 if(antes&&antes.fim===null&&r.fim===true)localStorage.vitorias=++vitorias};
 </script>
-<style>
-[hidden]{display:none!important}
-.marca{text-shadow:0 0 10px #3fe60c;color:#fff;font-size:18px}
-#entrada select{width:100%;margin:8px 0 14px;padding:12px;font-size:16px;background:#06131c;color:#fff;border:2px solid #6d777d}
-#mar{width:min(96vw,56vh)}
-#base{display:flex;gap:8px;align-items:flex-start;padding:0 8px}
-#botoes{display:flex;flex-direction:column;gap:10px;width:46%}
-#botoes #arr{display:flex;flex-direction:column;gap:10px}
-#botoes button{width:100%;margin:0;padding:11px 14px;font-size:13px}
-#base #mini{width:50%;margin:0 0 0 auto}
-</style>
 <script>
 let nivel='facil';
 const NIVEIS={facil:[10,[5,4,3,3,2]],medio:[12,[5,4,4,3,3,3,2,2]],dificil:[15,[5,5,4,4,3,3,3,3,2,2,2,2]]};
@@ -91,57 +62,29 @@ const base=document.createElement('div'),bt=document.createElement('div');base.i
 bt.append($('arr'),$('rev'),$('tema'),$('som'));base.append(bt,$('mini'));$('jogo').append(base);
 $('nv').value=localStorage.nivel||'facil';$('nv').onchange=()=>localStorage.nivel=$('nv').value;
 const trataNivel=trata;
-trata=function(r){if(r.nivel){const [n,f]=NIVEIS[r.nivel];if(n!==N){N=n;FROTA=f;NOMES=f.map(l=>'navio de '+l+' casas');frota=[];sel=-1;$('mar').width=$('mini').width=n*50}}trataNivel(r)};
+trata=function(r){if(r.nivel){const [n,f]=NIVEIS[r.nivel];if(n!==N||f+''!==FROTA+''){N=n;FROTA=f;NOMES=f.map(l=>'navio de '+l+' casas');frota=[];sel=-1;$('mar').width=$('mini').width=n*50}}trataNivel(r)};
 </script>
 <!--compacto-->
-<style>
-.marca{padding:3px 8px;gap:5px;font-size:12px;text-shadow:0 0 5px #3fe60c}
-.marca svg{width:22px;height:22px}
-.titulo{font-size:20px;margin:0;letter-spacing:2px}
-#duelo{font-size:12px;margin:1px}
-#msg{min-height:0;font-size:12px;padding:2px 6px}
-#mar{width:min(94vw,44dvh);margin:3px auto;border-width:2px}
-#base{justify-content:space-between;gap:6px;padding:0 6px}
-#base #mini{width:min(46vw,25dvh);margin:0;border-width:2px;flex:none}
-#botoes,#botoes #arr{gap:6px}
-#botoes{flex:1;min-width:0}
-#botoes button{padding:5px 14px;min-height:28px;font:bold 12px sans-serif-condensed,'Arial Narrow',sans-serif;letter-spacing:1px}
-#placar{font-size:11px}
-</style>
 <!--v5-->
-<style>
-#mar{width:min(94vw,44dvh)}
-#base{flex-direction:column;align-items:center;gap:5px}
-#base #mini{order:-1;width:min(40vw,20dvh);margin:0 auto}
-#botoes{flex-direction:row;flex-wrap:wrap;justify-content:center;width:100%}
-#botoes #arr{flex-direction:row;justify-content:center;width:100%}
-#botoes #arr[hidden]{display:none}
-#botoes button{width:auto;flex:1;max-width:32%}
-</style>
 <script>
 const desenhaNivel=desenha;
 desenha=function(cv,t){if(cv.width!==N*50||cv.height!==N*50)cv.width=cv.height=N*50;desenhaNivel(cv,t)};
 </script>
 <!--v6-->
-<style>
-#mar{width:min(94vw,42dvh)}
-#jogo #mini{display:block!important;width:min(42vw,21dvh);height:min(42vw,21dvh);margin:4px auto;border:2px solid #c9a24a}
-</style>
 <script>
 $('mar').after($('mini'));
 </script>
 <!--v8-->
-<style>#painel{position:fixed;left:4%;right:4%;bottom:8px;z-index:4;padding:8px;background:#0b1a24f2;border:2px solid #c9a24a;border-radius:8px}#painel button{font-size:12px;padding:8px 12px;margin:4px}</style>
 <div id="painel" hidden></div>
 <script>
 let cpu=false,novo=false,chave='';
 const zar=$('zarpar'),ir=zar.onclick;zar.textContent='Entrar';
 zar.insertAdjacentHTML('afterend',' <button id="maq">Contra a máquina</button>');
-zar.onclick=()=>{cpu=false;novo=true;ir()};
+zar.onclick=()=>{if(!$('sl').value.trim()){$('sl').placeholder='Digite o número da sala';$('sl').focus();return}cpu=false;novo=true;ir()};
 $('maq').onclick=()=>{cpu=true;novo=true;ir()};
 const minhaSala=()=>cpu?'~'+id.slice(0,18):salaEsc;
 const envioV8=envia;
-envia=function(extra){const d={base:salaEsc,cpu,sala:minhaSala(),novo,...extra};novo=false;return envioV8(d)};
+envia=function(extra){const d={base:salaEsc||'~'+id.slice(0,18),cpu,sala:minhaSala(),novo,...extra};novo=false;return envioV8(d)};
 function painel(texto,botoes=[]){const k=texto+botoes.map(b=>b[0]);if(k===chave)return;chave=k;const p=$('painel');p.hidden=!texto;p.textContent=texto;p.append(document.createElement('br'));
 for(const [t,f] of botoes){const b=document.createElement('button');b.textContent=t;b.onclick=f;p.append(b)}}
 function mudar(m){cpu=m;novo=true;est=null;vistos=null;frota=[];parts=[];sel=-1;painel('')}
@@ -156,22 +99,12 @@ if(q){const b=[['Aceitar',()=>envia({a:'aceitar'})]];if(!q.adiado)b.push(['Pedir
 trataV8(r)};
 </script>
 <!--v9-->
-<style>
-#rev{display:none!important}
-#fim,#menu{position:fixed;left:0;right:0;z-index:6;text-align:center}
-#fim{top:0;bottom:0;background:#000a;overflow:hidden}
-#fim h2{margin-top:42vh;font:42px 'Black Ops One',Impact;color:#ffd36b;text-shadow:0 4px #000}
-#fim i{position:absolute;top:-20px;width:9px;height:14px;animation:cai 2.5s linear infinite}
-@keyframes cai{to{transform:translateY(105vh) rotate(720deg)}}
-#menu{top:30%;margin:0 6%;padding:14px;background:#0b1a24f5;border:3px solid #c9a24a;border-radius:8px}
-#menu button{display:block;width:100%;margin:10px 0}
-</style>
 <div id="fim" hidden></div><div id="menu" hidden></div>
 <script>
 let festa=0;
 function fechaFim(){clearTimeout(festa);festa=0;$('fim').hidden=true;document.documentElement.style.filter=''}
 function menu(){const m=$('menu');m.hidden=false;m.textContent='E agora, comandante?';
-for(const [t,f] of [['Revanche',()=>$('rev').onclick()],[cpu?'Jogar com amigo':'Jogar com a máquina',()=>mudar(!cpu)],['Tela inicial',()=>location.reload()]]){const b=document.createElement('button');b.textContent=t;b.onclick=()=>{m.hidden=true;f()};m.append(b)}}
+for(const [t,f] of [['Revanche',()=>$('rev').onclick()],[cpu?'Jogar com amigo':'Jogar com a máquina',()=>cpu&&!salaEsc?voltar():mudar(!cpu)],['Tela inicial',()=>voltar()]]){const b=document.createElement('button');b.textContent=t;b.onclick=()=>{m.hidden=true;f()};m.append(b)}}
 function final(venceu){const f=$('fim');f.hidden=false;f.innerHTML='<h2>'+(venceu?'VOCÊ VENCEU!':'VOCÊ PERDEU')+'</h2>';
 if(venceu)for(let i=0;i<100;i++){const c=document.createElement('i');c.style.cssText='left:'+Math.random()*100+'%;background:hsl('+i*47+',90%,60%);animation-delay:-'+Math.random()*2.5+'s';f.append(c)}
 else document.documentElement.style.filter='grayscale(1)';
@@ -185,31 +118,11 @@ else if(antes&&antes.fim===null)festa=setTimeout(()=>final(r.fim),1200);
 else if(!festa&&$('menu').hidden)menu()};
 </script>
 <!--v10-->
-<style>
-#entrada{padding-bottom:150px}
-#cena{position:fixed;left:0;bottom:0;width:100%;height:150px;pointer-events:none}
-#cena .o{animation:onda 6s linear infinite}#cena .o2{animation:onda 10s linear infinite reverse}
-#cena .b{animation:navega 16s linear infinite}
-@keyframes onda{to{transform:translateX(-200px)}}
-@keyframes navega{from{transform:translateX(-160px)}to{transform:translateX(420px)}}
-#entrada .titulo{animation:brilho 2.5s ease-in-out infinite alternate}
-@keyframes brilho{to{filter:drop-shadow(0 0 12px #ffd36b)}}
-</style>
 <script>
 const onda=(y,cor,c)=>'<path class="'+c+'" fill="'+cor+'" d="M0 '+y+'q50-24 100 0'+'t100 0'.repeat(6)+'V150H0Z"/>';
 if($('entrada'))$('entrada').insertAdjacentHTML('beforeend','<svg id="cena" viewBox="0 0 400 150" preserveAspectRatio="none">'+onda(85,'#0e5a78','o2')+'<g class="b"><path d="M0 80H130L110 108H18Z" fill="#aab8bf"/><path d="M40 80V62H86V80M58 62V42" stroke="#77868e" stroke-width="6" fill="#77868e"/><path d="M61 43L84 50L61 57Z" fill="#c0392b"/></g>'+onda(104,'#1583a3','o')+'</svg>');
-$('gira').textContent='⚓ Voltar';
-$('gira').onclick=()=>location.reload();
 </script>
 <!--v11-->
-<style>
-#emo{position:absolute;top:22vh;left:0;right:0;font-size:96px}
-.feliz{animation:pula .7s ease-in-out infinite alternate}
-.triste{animation:chora 1.2s ease-in-out infinite alternate}
-@keyframes pula{to{transform:translateY(-22px) scale(1.15) rotate(10deg)}}
-@keyframes chora{from{transform:rotate(-12deg)}to{transform:translateY(10px) rotate(12deg)}}
-#saiu{position:fixed;top:30%;left:6%;right:6%;z-index:5;padding:14px;background:#0b1a24f5;border:3px solid #c9a24a;border-radius:8px}
-</style>
 <div id="saiu" hidden><p>Seu adversário desistiu</p><button id="esp">Esperar</button> <button id="sai">Sair</button></div>
 <script>
 const finalBase=final;
@@ -220,7 +133,7 @@ const passo=v?.25:.5;
 notas.forEach((f,i)=>{nota(f,.9+i*passo,passo*.95,v?'square':'triangle',v?.1:.25);nota(f/2,.9+i*passo,passo,'sine',.2)})};
 let teve=false,esperando=false;
 $('esp').onclick=()=>{esperando=true;$('saiu').hidden=true};
-$('sai').onclick=()=>location.reload();
+$('sai').onclick=()=>voltar();
 const trataV11=trata;
 trata=function(r){trataV11(r);
 if(cpu||r.ocupado||r.ir){teve=esperando=false;$('saiu').hidden=true;return}
@@ -229,22 +142,224 @@ if(r.rival){teve=true;esperando=false;$('saiu').hidden=true}
 else if(teve&&!esperando&&r.fim===null)$('saiu').hidden=false};
 </script>
 <!--v12-->
-<style>
-#entrada .caixa{color:#7fe3ff;font-weight:bold;border-color:#c9a24a}
-#entrada #pat{color:#3fe60c}
-#entrada .titulo{background-image:linear-gradient(#fff6c9 15%,#ffc21e 50%,#ff6a1e 85%)}
-#entrada .marca{color:#3fe60c}
-#entrada input,#entrada select{color:#ffd36b;border-color:#35d0ff;font-weight:bold}
-#entrada #zarpar{color:#7dff5c}
-#entrada #maq{color:#ffd36b}
-</style>
 <!--v13-->
-<style>
-body.treme{animation:none}
-body.treme #mar,body.treme #mini{animation:t .5s}
-</style>
 <!--v14-->
 <script>
-NIVEIS.insano=[18,[5,4,2,2,2]];
-if($('nv')){$('nv').add(new Option('Insano: 5 navios, 18×18','insano'));$('nv').value=localStorage.nivel||'facil'}
+NIVEIS.insano=[15,[5,4,3,3,2,2,2]];
+if($('nv')){$('nv').add(new Option('Insano: 7 navios, 15×15, 20s por tiro','insano'));$('nv').value=localStorage.nivel||'facil'}
+</script>
+<style>
+:root{--fundo:#07131f;--painel:#0e2233;--borda:#24495f;--texto:#eaf2f8;--suave:#93abc0;--ouro:#d4a64a}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{overscroll-behavior:none}
+body{margin:0;padding-bottom:12px;background:radial-gradient(circle at top,#12344c,var(--fundo) 70%) fixed;color:var(--texto);font:15px system-ui,sans-serif;text-align:center}
+body>small,h1,#aviso.x{display:none}
+.marca{display:flex;align-items:center;gap:6px;padding:8px 12px;font-size:12px;font-weight:600;color:var(--suave)}.marca svg{width:22px;height:22px}
+.titulo{font:26px 'Black Ops One',Impact,sans-serif;letter-spacing:3px;color:var(--texto);margin:2px}
+#duelo{color:var(--ouro);font-weight:700}#msg{padding:4px 8px;font-weight:600;font-size:13px}
+canvas{display:block;margin:4px auto;aspect-ratio:1;border:2px solid var(--borda);border-radius:10px;touch-action:manipulation;box-shadow:0 8px 24px #0008}
+#mar{width:min(94vw,48dvh)}#mini{width:min(40vw,20dvh)}
+button{margin:4px;padding:11px 14px;border:1px solid var(--borda);border-radius:10px;background:var(--painel);color:var(--texto);font:600 14px system-ui,sans-serif}
+button:active{transform:scale(.97)}
+#ok,#zarpar,#menu button:first-of-type{background:var(--ouro);border-color:var(--ouro);color:var(--fundo)}
+#placar{font-size:12px;color:var(--suave)}
+#entrada{position:fixed;inset:0;z-index:5;overflow:auto;padding-bottom:130px;background:radial-gradient(circle at top,#14405c,var(--fundo) 75%)}
+#entrada .caixa{margin:3vh auto;width:min(90vw,360px);padding:20px;background:var(--painel);border:1px solid var(--borda);border-top:3px solid var(--ouro);border-radius:16px;box-shadow:0 16px 40px #0009;color:var(--suave)}
+#entrada input,#entrada select{width:100%;margin:6px 0 14px;padding:12px;font-size:16px;text-align:center;background:var(--fundo);color:var(--texto);border:1px solid var(--borda);border-radius:10px}
+#pat{color:var(--ouro)}
+#cena{position:fixed;left:0;bottom:0;width:100%;height:120px;pointer-events:none}#cena .o{animation:onda 6s linear infinite}#cena .o2{animation:onda 10s linear infinite reverse}#cena .b{animation:navega 16s linear infinite}
+@keyframes onda{to{transform:translateX(-200px)}}@keyframes navega{from{transform:translateX(-160px)}to{transform:translateX(420px)}}
+#painel,#menu,#saiu,#aviso{position:fixed;left:6%;right:6%;padding:14px;background:var(--painel);border:1px solid var(--ouro);border-radius:14px;box-shadow:0 16px 40px #000a}
+#painel{bottom:12px;z-index:4}#menu,#saiu{top:28%;z-index:6}#menu button{display:block;width:100%;margin:8px 0}
+#aviso{top:40%;display:none;pointer-events:none;font-weight:700;z-index:6}
+#fim{position:fixed;inset:0;z-index:6;overflow:hidden;background:#000b}#fim h2{margin-top:42vh;font:38px 'Black Ops One',Impact;color:var(--ouro)}
+#fim i{position:absolute;top:-20px;width:9px;height:14px;animation:cai 2.5s linear infinite}@keyframes cai{to{transform:translateY(105vh) rotate(720deg)}}
+#emo{position:absolute;top:22vh;left:0;right:0;font-size:90px}.feliz{animation:pula .7s ease-in-out infinite alternate}.triste{animation:chora 1.2s ease-in-out infinite alternate}
+@keyframes pula{to{transform:translateY(-22px) scale(1.15)}}@keyframes chora{from{transform:rotate(-12deg)}to{transform:translateY(10px) rotate(12deg)}}
+body.treme #mar,body.treme #mini{animation:t .5s}@keyframes t{20%,60%{transform:translate(-7px,4px)}40%,80%{transform:translate(7px,-4px)}}
+#voltar{position:fixed;top:2px;right:6px;z-index:9;padding:7px 12px}
+</style>
+<button id="voltar" hidden>← Voltar</button>
+<script>
+let saindo=false;
+async function voltar(){saindo=true;try{await envioV8({a:'sair',base:salaEsc||'~'+id.slice(0,18),cpu,sala:minhaSala()})}catch(e){}location.reload()}
+const envioFim=envia;envia=function(e){return saindo?Promise.resolve():envioFim(e)};
+$('voltar').onclick=voltar;
+const entrarFim=$('ini').onclick;$('ini').onclick=()=>{$('voltar').hidden=false;entrarFim()};
+$('sl').placeholder='Ex.: 4821';$('nm').placeholder='Seu nome';$('sl').inputMode='numeric';
+$('som').textContent='Som: ligado';$('som').onclick=()=>{if(!ac)return;const on=ac.state==='running';on?ac.suspend():ac.resume();$('som').textContent='Som: '+(on?'desligado':'ligado')};
+const limpa=document.createElement('button');limpa.textContent='Limpar';$('sort').after(limpa);limpa.onclick=()=>{frota=[];sel=-1};
+const proximo=()=>{const r=[...FROTA];for(const s of frota)r.splice(r.indexOf(s.l),1);return r[0]};
+const dica=()=>frota[sel]?'Girar, ou toque de novo no navio para retirar':proximo()?'Toque no mar: navio de '+proximo()+' casas':'Frota completa! Toque em Pronto';
+const toqueFim=$('mar').onclick;
+$('mar').onclick=e=>{if(!est||est.frota)return toqueFim(e);
+const b=$('mar').getBoundingClientRect(),x=(e.clientX-b.left)/b.width*N|0,y=(e.clientY-b.top)/b.height*N|0,i=frota.findIndex(s=>cel(s).includes(y*N+x));
+if(i>=0){if(i===sel){frota.splice(i,1);sel=-1}else sel=i}else{sel=-1;const l=proximo();if(l){const s={l,x,y,v:vertical};if(cabe(s)){frota.push(s);nota(200,0,.2,'square',.2)}else{$('msg').textContent='Não cabe aí';return}}}
+$('msg').textContent=dica()};
+$('gira').textContent='Girar';$('gira').onclick=()=>{if(frota[sel])girar(sel);else{vertical=!vertical;$('msg').textContent='Próximo navio '+(vertical?'em pé':'deitado')}};
+$('sort').onclick=()=>{sortear();sel=-1;$('msg').textContent=dica()};
+$('ok').onclick=()=>{if(proximo())$('msg').textContent='Faltam navios';else{sel=-1;envia({a:'pronto',frota:[...frota].sort((a,b)=>b.l-a.l)})}};
+const trataFim=trata;trata=function(r){trataFim(r);if(!r.erro&&!r.ocupado&&!r.ir&&!r.frota&&est)$('msg').textContent=dica()};
+const desenhaFim=desenha;desenha=function(cv,t){desenhaFim(cv,t);const s=frota[sel];if(s&&cv.id==='mar'&&est&&!est.frota){const g=cv.getContext('2d');g.strokeStyle=TEMAS[tema][2];g.lineWidth=4;g.strokeRect(s.x*50+2,s.y*50+2,(s.v?1:s.l)*50-4,(s.v?s.l:1)*50-4)}};
+</script>
+<style>#entrada button{width:100%;margin:5px 0;padding:13px}#maq{background:var(--ouro);color:var(--fundo);border-color:var(--ouro);font-size:17px}#entrada #zarpar{margin-top:0}</style>
+<script>
+const NV=['facil','medio','dificil','insano'],ROT=['Fácil','Médio','Difícil','Insano'];
+let prog=Math.min(3,+localStorage.campanha||0),subiu=false;
+const cx=document.querySelector('#entrada .caixa'),amigo=document.createElement('div');
+const criar=(t,f,i)=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;if(i)b.id=i;return b};
+[...cx.childNodes].forEach(n=>{if(n.nodeType===3&&/Sala|Nível/.test(n.textContent))n.remove()});
+const jogarBase=$('maq').onclick,entrarSala=$('zarpar').onclick;
+const temNome=()=>{if(!$('nm').value.trim())$('nm').value='Marujo'};
+const rotJogar=()=>{if($('maq'))$('maq').textContent='Jogar contra a máquina: '+ROT[prog]};
+$('maq').onclick=e=>{temNome();$('nv').value=NV[prog];jogarBase(e)};rotJogar();
+$('zarpar').onclick=e=>{temNome();entrarSala(e)};
+amigo.hidden=!new URLSearchParams(location.search).get('sala');amigo.append('Número da sala',$('sl'),$('zarpar'));
+cx.append($('maq'),'Nível do desafio',$('nv'),criar('Desafiar um amigo',e=>{$('sl').value=1000+Math.random()*9000|0;$('zarpar').onclick(e)}),criar('Entrar com número',()=>{amigo.hidden=!amigo.hidden}),amigo);
+const convite=criar('',async()=>{const url=location.origin+'/?sala='+encodeURIComponent(salaEsc),text='Batalha Naval: te desafio! Sala '+salaEsc;
+try{if(navigator.share)await navigator.share({text,url});else{await navigator.clipboard.writeText(text+' '+url);convite.textContent='Link copiado!'}}catch(e){if(e.name!=='AbortError')convite.textContent=url}},'convite');
+convite.hidden=true;$('msg').before(convite);
+const trataF2=trata;trata=function(r){const antes=est;trataF2(r);if(r.erro||r.ocupado||r.ir){convite.hidden=true;return}
+convite.hidden=cpu||!salaEsc||r.rival;if(!convite.hidden&&!/Link|http/.test(convite.textContent))convite.textContent='📨 Convidar (sala '+salaEsc+')';
+if(r.restam&&r.fim===null)$('msg').textContent+=' | ⏱ '+r.restam+'s';
+if(r.fim===null)subiu=false;
+else if(cpu&&r.fim===true&&antes&&antes.fim===null&&r.nivel===NV[prog]&&prog<3){prog++;subiu=true;localStorage.campanha=prog;rotJogar()}};
+const menuF2=menu;menu=function(){menuF2();if(cpu&&subiu)$('menu').querySelector('button').before(criar('Próximo nível: '+ROT[prog],()=>{$('menu').hidden=true;subiu=false;nivel=NV[prog];mudar(true)}))};
+</script>
+<style>
+#niveis{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:4px 0 8px}
+#entrada #niveis button{margin:0;padding:14px 0;font-size:13px;border:3px solid transparent;color:#fff;opacity:.5}
+#entrada #niveis button.sel{opacity:1;border-color:#fff}
+#niveis :nth-child(1){background:#1f8a4c}#niveis :nth-child(2){background:#2472c8}#niveis :nth-child(3){background:#c2650c}#niveis :nth-child(4){background:#c43535}
+#entrada .como{width:min(90vw,360px);padding:14px;border-color:var(--ouro);color:var(--ouro);font-size:16px}
+#guia{position:fixed;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px;overflow:auto;background:var(--fundo)}
+#guia img{width:auto;max-width:94vw;height:56dvh;object-fit:contain;border:1px solid var(--borda);border-radius:12px}
+#guia h2{margin:2px;font-size:17px;color:var(--ouro)}#guia ol{margin:0;padding-left:22px;text-align:left;max-width:360px;line-height:1.45}
+#guia nav{display:flex;margin-top:auto}
+</style>
+<script>
+const niveis=document.createElement('div');niveis.id='niveis';
+const marca=()=>[...niveis.children].forEach((b,i)=>b.classList.toggle('sel',i===prog));
+ROT.forEach((t,i)=>niveis.append(criar(t,()=>{prog=i;localStorage.campanha=i;$('nv').value=NV[i];rotJogar();marca()})));
+[...cx.childNodes].forEach(n=>{if(n.nodeType===3&&/desafio/.test(n.textContent))n.textContent='Escolha o nível'});
+$('nv').hidden=true;$('nv').value=NV[prog];$('nv').before(niveis);marca();
+const PASSOS=[['Comece por aqui',['Escreva seu nome','Escolha o nível','Jogue contra a máquina ou chame um amigo']],
+['Posicione sua frota',['Toque no mar para colocar o navio','Girar e Limpar ajustam a frota; Sortear faz tudo','Toque em Pronto!']],
+['Jogando com um amigo',['Toque em Convidar para enviar o link','Aqui você vê quando o rival entrar','Posicione os navios enquanto espera']],
+['Hora de atirar',['Toque no mar grande para atirar','Acertou, joga de novo','No mar pequeno ficam os seus navios']],
+['Vitória!',['Afunde todos os navios para vencer','Contra a máquina, avance para o próximo nível','Ou toque em Tela inicial para sair']]];
+const guia=document.createElement('div');guia.id='guia';guia.hidden=true;document.body.append(guia);
+let passo=0;
+function mostra(n){passo=n;const [t,l]=PASSOS[n];guia.innerHTML='<h2>'+(n+1)+'/5 · '+t+'</h2><img alt="'+t+'" src="/ajuda/'+(n+1)+'.jpg"><ol><li>'+l.join('<li>')+'</ol>';
+const nav=document.createElement('nav'),ant=criar('← Anterior',()=>mostra(n-1)),prox=criar(n<4?'Próximo →':'Concluir ✓',()=>n<4?mostra(n+1):guia.hidden=true);
+ant.disabled=!n;ant.style.opacity=n?1:.4;nav.append(ant,criar('☰ Menu',()=>guia.hidden=true),prox);guia.append(nav);guia.hidden=false}
+const como=criar('❓ Como jogar',()=>mostra(0));como.className='como';cx.after(como);
+</script>
+<style>
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:7}
+#flash{position:fixed;inset:0;pointer-events:none;z-index:7;opacity:0;transition:opacity .5s;background:radial-gradient(circle,#fff6d0,#ff8a2b99 45%,transparent 75%)}
+#cine{position:fixed;left:0;right:0;top:34%;z-index:7;pointer-events:none;font:42px 'Black Ops One',Impact,sans-serif;letter-spacing:4px;color:#fff;text-shadow:0 0 18px #ff6a1a,0 0 40px #ff3b1a,0 4px 0 #7a1a0c;opacity:0}
+#cine.vai{animation:cine 1.9s ease-out}@keyframes cine{0%{opacity:0;transform:scale(2.6)}12%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:scale(1.15)}}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:7;background:radial-gradient(ellipse at center,transparent 55%,#000a 100%)}
+.titulo{background:linear-gradient(100deg,#8fa7ba 20%,#fff 40%,var(--ouro) 50%,#fff 60%,#8fa7ba 80%) 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:brilho 4s ease-in-out infinite;filter:drop-shadow(0 3px 8px #0009)}
+@keyframes brilho{0%{background-position:100% 0}60%,100%{background-position:-60% 0}}
+#entrada .caixa{animation:sobe .9s cubic-bezier(.2,.8,.2,1) both}@keyframes sobe{from{opacity:0;transform:translateY(30px) scale(.96)}}
+#entrada::before{content:"";position:absolute;inset:0;background:conic-gradient(from 0deg at 50% -10%,transparent 0 40%,#7fd6ff14 45%,transparent 50% 100%);animation:farol 9s ease-in-out infinite alternate;pointer-events:none}
+@keyframes farol{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<canvas id="fx"></canvas><div id="flash"></div><div id="cine"></div>
+<script>
+const fx=$('fx'),fg=fx.getContext('2d'),P=[];let fxOn=false;
+const ajusta=()=>{fx.width=innerWidth;fx.height=innerHeight};ajusta();addEventListener('resize',ajusta);
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function boom(grande,vol){if(navigator.vibrate)navigator.vibrate(grande?[40,30,90]:25);if(!ac||ac.state!=='running')return;const n=ac.sampleRate*(grande?1.1:.55),b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);
+for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);const s=ac.createBufferSource(),f=ac.createBiquadFilter(),v=ac.createGain();
+s.buffer=b;f.type='lowpass';f.frequency.setValueAtTime(grande?1400:900,ac.currentTime);f.frequency.exponentialRampToValueAtTime(90,ac.currentTime+.6);v.gain.value=vol||(grande?.7:.45);s.connect(f).connect(v).connect(ac.destination);s.start()}
+function splash(){if(typeof nota==='function'&&ac&&ac.state==='running'){nota(520,0,.12,'sine',.12);nota(300,.05,.2,'sine',.1)}}
+function pos(id,c){const r=$(id).getBoundingClientRect();return[r.left+(c%N+.5)/N*r.width,r.top+((c/N|0)+.5)/N*r.height,r.width/N]}
+function lanca(x,y,s,tipo){
+if(tipo==='agua'){P.push({x,y,r:2,vr:s*1.4,life:0,max:.7,tipo:'anel',cor:'180,230,255'});P.push({x,y,r:2,vr:s*.8,life:.1,max:.8,tipo:'anel',cor:'255,255,255'});
+for(let i=0;i<14;i++)P.push({x,y,vx:rnd(-60,60),vy:rnd(-220,-80),life:0,max:rnd(.5,.9),tipo:'gota',cor:'210,240,255',g:520})}
+else{const k=tipo==='grande'?2:1;P.push({x,y,r:4,vr:s*3.2*k,life:0,max:.55,tipo:'anel',cor:'255,200,120'});
+for(let i=0;i<30*k;i++){const a=rnd(0,6.283),v=rnd(40,260)*k;P.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-40,life:0,max:rnd(.4,1.1),tipo:'fogo',cor:['255,230,120','255,140,30','230,60,20'][i%3],g:-30,r:rnd(3,8)*k})}
+for(let i=0;i<8*k;i++)P.push({x,y,vx:rnd(-30,30),vy:rnd(-90,-30),life:0,max:rnd(1,1.8),tipo:'fumaca',cor:'50,50,55',r:rnd(8,16)*k,g:-20});
+for(let i=0;i<14*k;i++){const a=rnd(0,6.283),v=rnd(150,420);P.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:0,max:rnd(.3,.7),tipo:'fagulha',cor:'255,240,180',g:380})}}
+if(!fxOn){fxOn=true;ultimo=performance.now();requestAnimationFrame(roda)}}
+let ultimo=0;
+function roda(t){const dt=Math.min(.05,(t-ultimo)/1000);ultimo=t;fg.clearRect(0,0,fx.width,fx.height);fg.globalCompositeOperation='lighter';
+for(let i=P.length-1;i>=0;i--){const p=P[i];p.life+=dt;if(p.life>=p.max){P.splice(i,1);if(p.ao)p.ao(p);continue}if(p.life<0)continue;const k=p.life/p.max;
+if(p.tipo==='anel'){p.r+=p.vr*dt;fg.strokeStyle='rgba('+p.cor+','+(1-k)*.8+')';fg.lineWidth=3*(1-k)+1;fg.beginPath();fg.arc(p.x,p.y,p.r,0,7);fg.stroke();continue}
+p.vy+=(p.g||0)*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;
+if(p.tipo==='fumaca'){fg.globalCompositeOperation='source-over';fg.fillStyle='rgba('+p.cor+','+(.5*(1-k))+')';fg.beginPath();fg.arc(p.x,p.y,p.r*(1+k*2),0,7);fg.fill();fg.globalCompositeOperation='lighter'}
+else if(p.tipo==='fagulha'){fg.strokeStyle='rgba('+p.cor+','+(1-k)+')';fg.lineWidth=2;fg.beginPath();fg.moveTo(p.x,p.y);fg.lineTo(p.x-p.vx*.03,p.y-p.vy*.03);fg.stroke()}
+else{const r=(p.r||3)*(p.tipo==='fogo'?1-k*.6:1),gr=fg.createRadialGradient(p.x,p.y,0,p.x,p.y,r*2);gr.addColorStop(0,'rgba('+p.cor+','+(1-k)+')');gr.addColorStop(1,'rgba('+p.cor+',0)');fg.fillStyle=gr;fg.beginPath();fg.arc(p.x,p.y,r*2,0,7);fg.fill()}}
+fg.globalCompositeOperation='source-over';if(P.length)requestAnimationFrame(roda);else fxOn=false}
+function clarao(){const f=$('flash');f.style.transition='none';f.style.opacity=.9;requestAnimationFrame(()=>requestAnimationFrame(()=>{f.style.transition='opacity .5s';f.style.opacity=0}));
+document.body.classList.remove('treme');void document.body.offsetWidth;document.body.classList.add('treme');setTimeout(()=>document.body.classList.remove('treme'),520)}
+function titulo(t){const c=$('cine');c.textContent=t;c.classList.remove('vai');void c.offsetWidth;c.classList.add('vai')}
+const trataFx=trata;trata=function(r){const a=est;trataFx(r);if(!a||r.erro||!r.meus||!a.meus||r.fim===true&&a.fim===true)return;
+const novos=(l,antes)=>l.length>antes.length&&l.length-antes.length<5?l.slice(antes.length):[];
+const afundou=r.afundados.length>a.afundados.length;let atraso=0;
+novos(r.meus,a.meus).forEach(([c,h],i)=>{const[x,y,s]=pos('mar',c);setTimeout(()=>{if(h){lanca(x,y,s,afundou&&i===0?'grande':'fogo');boom(afundou)}else{lanca(x,y,s,'agua');splash()}},i*250)});
+novos(r.deles,a.deles).forEach(([c,h],i)=>{const[x,y,s]=pos('mini',c);setTimeout(()=>{if(h){lanca(x,y,s,'fogo');boom(false);clarao()}else{lanca(x,y,s,'agua');splash()}},i*250)});
+if(afundou){clarao();titulo('AFUNDOU!')}
+};
+</script>
+<style>
+#maq{position:relative;overflow:hidden;animation:pulsa 2.4s ease-in-out infinite}
+@keyframes pulsa{0%,100%{box-shadow:0 0 8px #d4a64a55,inset 0 1px 0 #fff6}50%{box-shadow:0 0 30px #ffd36bcc,0 0 6px #ffe9a8,inset 0 1px 0 #fff9}}
+#maq::after{content:"";position:absolute;top:0;left:-70%;width:40%;height:100%;background:linear-gradient(100deg,transparent,#fffa,transparent);transform:skewX(-20deg);animation:varre 3.2s ease-in-out infinite}
+@keyframes varre{0%,55%{left:-70%}100%{left:130%}}
+#ceu{position:fixed;inset:0;pointer-events:none;z-index:0}#entrada .caixa,#entrada .como{position:relative;z-index:1}
+#ceu i{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;animation:pisca 3s ease-in-out infinite}@keyframes pisca{50%{opacity:.15}}
+#ceu b{position:absolute;right:9%;top:5%;width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fffbe8,#e8dcaa 60%,#b9ad7e);box-shadow:0 0 40px #fff6c855,0 0 90px #fff6c822}
+#ceu u{position:absolute;top:12%;left:-10%;width:90px;height:2px;background:linear-gradient(90deg,transparent,#fff);transform:rotate(25deg);opacity:0;animation:estrela 8s linear infinite}
+@keyframes estrela{0%,88%{opacity:0;transform:translate(0,0) rotate(25deg)}90%{opacity:1}100%{opacity:0;transform:translate(60vw,30vh) rotate(25deg)}}
+#cena .lamp{transform-origin:61px 41px;animation:giraf 4s linear infinite}@keyframes giraf{to{transform:rotate(360deg)}}
+#cena .lampada{animation:pisca 1s ease-in-out infinite}
+#fim{background:radial-gradient(circle at 50% 30%,#6b4e0f99,#000d 72%)}#fim.der{background:radial-gradient(circle at 50% 40%,#2b0c10cc,#000e 80%)}
+#fim .fimc{position:absolute;inset:0;padding-top:16vh;display:flex;flex-direction:column;align-items:center;gap:6px}
+#fim h2{margin:0;font-size:58px;letter-spacing:5px;background:linear-gradient(100deg,#b8860b 25%,#fff3b0 45%,#ffd24a 50%,#fff3b0 55%,#b8860b 75%) 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:brilho 2.2s linear infinite,entra .8s cubic-bezier(.2,1.4,.4,1) both;filter:drop-shadow(0 0 18px #ffb82e)}
+#fim.der h2{background:none;color:#c33;filter:drop-shadow(0 0 14px #600);animation:entra 1.6s ease-out both}
+@keyframes entra{from{opacity:0;transform:scale(2.4)}}
+#fim .est{display:flex;gap:8px}#fim .est svg{width:54px;height:54px;animation:pop .6s cubic-bezier(.2,1.6,.4,1) both}@keyframes pop{from{opacity:0;transform:scale(0) rotate(-90deg)}}
+#fim p{margin:4px;font-weight:700;color:#ffe8a3;letter-spacing:1px}#fim.der p{color:#c9b4b4;font-style:italic;max-width:300px}#fim small{color:var(--suave);margin-top:18px;animation:pisca 1.6s infinite}
+#fim.der .navio{width:230px;height:120px;animation:afunda 5.5s ease-in forwards}@keyframes afunda{from{transform:rotate(0)}to{transform:rotate(32deg) translateY(110px);opacity:0}}
+</style>
+<script>
+const ceu=document.createElement('div');ceu.id='ceu';for(let i=0;i<34;i++){const s=document.createElement('i');s.style.cssText='left:'+Math.random()*100+'%;top:'+Math.random()*45+'%;animation-delay:-'+Math.random()*3+'s';ceu.append(s)}
+ceu.insertAdjacentHTML('beforeend','<b></b><u></u>');$('entrada').prepend(ceu);
+$('cena').querySelector('.b').insertAdjacentHTML('beforeend','<g class="lamp"><defs><linearGradient id="fz" x1="0" x2="1"><stop offset="0" stop-color="#fff6c8" stop-opacity=".95"/><stop offset="1" stop-color="#fff6c8" stop-opacity="0"/></linearGradient></defs><path d="M61 41L330 12V70Z" fill="url(#fz)"/><path d="M61 41L-210 12V70Z" fill="url(#fz)"/></g><circle class="lampada" cx="61" cy="41" r="6" fill="#fff3a8"/><circle cx="61" cy="41" r="14" fill="#ffe27a" opacity=".35"/>');
+let uiAc;
+function tom(a,f,q,d,tipo,vol){const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+q;o.type=tipo;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d)}
+function clique(ouro){const a=ac||uiAc||(uiAc=new(window.AudioContext||window.webkitAudioContext)());if(a===ac&&a.state!=='running')return;if(a.state==='suspended')a.resume();
+if(ouro){tom(a,523,0,.35,'sine',.1);tom(a,784,.06,.4,'sine',.09);tom(a,1047,.12,.5,'triangle',.06)}else{tom(a,880,0,.07,'triangle',.07);tom(a,1320,.03,.06,'sine',.04)}
+if(navigator.vibrate)navigator.vibrate(ouro?18:8)}
+document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button');if(b&&!b.disabled)clique(b.id==='maq')},true);
+let fogosT=[];const COR=['255,215,90','255,120,90','120,200,255','190,140,255','140,255,190'];
+function estoura(x,y){const c=COR[Math.random()*5|0],c2=COR[Math.random()*5|0];if(typeof boom==='function')boom(false,.1);
+for(let i=0;i<46;i++){const a=i/46*6.283,v=rnd(110,300);P.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:0,max:rnd(1,1.7),tipo:'fagulha',cor:i%3?c:c2,g:140})}
+if(!fxOn){fxOn=true;ultimo=performance.now();requestAnimationFrame(roda)}}
+function foguete(){P.push({x:rnd(.15,.85)*innerWidth,y:innerHeight*.92,vx:0,vy:-rnd(560,700),g:430,life:0,max:rnd(.95,1.2),tipo:'gota',cor:'255,230,160',r:3,ao:p=>estoura(p.x,p.y)});if(!fxOn){fxOn=true;ultimo=performance.now();requestAnimationFrame(roda)}}
+const fechaF0=fechaFim;fechaFim=function(){if(!$('fim').hidden){$('jogo').style.filter='';fogosT.forEach(clearTimeout);fogosT=[];P.length=0}fechaF0()};
+const estrela=(on,i)=>'<svg viewBox="0 0 40 40" style="animation-delay:'+(.9+i*.5)+'s"><polygon points="20,2 25,15 39,15 28,24 32,38 20,30 8,38 12,24 1,15 15,15" fill="'+(on?'#ffd24a':'#3b4650')+'" stroke="'+(on?'#fff3b0':'#566370')+'" stroke-width="1.5"/></svg>';
+const FRASES=['Todo grande almirante já perdeu uma batalha.','O mar não perdoa, mas ensina.','Recolha a frota. A revanche espera.'];
+final=function(v){const f=$('fim'),m=est&&est.meus||[],n=m.length,acc=n?Math.round(m.filter(a=>a[1]).length/n*100):0,e=acc>=60?3:acc>=40?2:1;
+f.hidden=false;f.className=v?'vit':'der';f.onclick=()=>{fechaFim();menu()};const T=(fn,ms)=>fogosT.push(setTimeout(fn,ms));
+const som=ac&&ac.state==='running';
+if(v){f.innerHTML='<div class="fimc"><h2>VITÓRIA</h2><div class="est">'+[0,1,2].map(i=>estrela(i<e,i)).join('')+'</div><p>Tiros: '+n+' · Precisão: '+acc+'%</p><small>Toque para continuar</small></div>';
+for(let i=0;i<70;i++){const c=document.createElement('i'),w=rnd(5,10);c.style.cssText='left:'+Math.random()*100+'%;width:'+w+'px;height:'+w*1.8+'px;background:'+['#ffd24a','#fff3b0','#e0a526','#fff'][i%4]+';animation:cai '+rnd(3,5.5)+'s linear infinite;animation-delay:-'+Math.random()*5+'s;opacity:.9';f.append(c)}
+for(let i=0;i<12;i++)T(foguete,300+i*520);
+if(som){[[392,0,.15],[392,.18,.15],[392,.36,.15],[523,.54,.5],[440,1.1,.2],[523,1.3,.2]].forEach(([fr,q,d])=>tom(ac,fr,q+.1,d,'sawtooth',.07));[523,659,784,1047].forEach(fr=>tom(ac,fr,1.6,1.6,'sawtooth',.05));
+for(let i=0;i<3;i++)T(()=>tom(ac,1047+i*262,0,.3,'sine',.12),900+i*500);T(()=>boom(true),1600)}
+if(navigator.vibrate)navigator.vibrate([80,60,80,60,250])}
+else{$('jogo').style.transition='filter 2s';$('jogo').style.filter='grayscale(1) brightness(.7)';
+f.innerHTML='<div class="fimc"><h2>DERROTA</h2><svg class="navio" viewBox="0 0 230 120"><path d="M10 70H185L165 100H30Z" fill="#40484e"/><path d="M60 70V45H120V70M85 45V22" stroke="#2f363b" stroke-width="7" fill="#2f363b"/></svg><p>'+FRASES[Math.random()*3|0]+'</p><p style="font-style:normal;font-size:13px">Tiros: '+n+' · Precisão: '+acc+'%</p><small>Toque para continuar</small></div>';
+for(let i=0;i<80;i++){const c=document.createElement('i');c.style.cssText='left:'+Math.random()*100+'%;width:2px;height:'+rnd(28,50)+'px;background:linear-gradient(transparent,#9bb8d6aa);animation:cai '+rnd(.45,.75)+'s linear infinite;animation-delay:-'+Math.random()+'s';f.append(c)}
+const raio=()=>{const fl=$('flash');fl.style.transition='none';fl.style.background='#dce8ff';fl.style.opacity=.8;requestAnimationFrame(()=>requestAnimationFrame(()=>{fl.style.transition='opacity .6s';fl.style.opacity=0}));setTimeout(()=>fl.style.background='',700);if(som)boom(true)};
+T(raio,700);T(raio,2600);T(raio,4300);
+if(som)[[196,0],[233,.05],[294,.1]].forEach(([fr,q])=>tom(ac,fr,q+.3,2.6,'triangle',.1));
+if(navigator.vibrate)navigator.vibrate([300,100,500])}
+festa=setTimeout(()=>{fechaFim();menu()},v?9000:7000)};
 </script>

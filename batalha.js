@@ -1,6 +1,6 @@
 // Batalha Naval PSH.Evolution - rodar: node batalha.js  (porta 3006, sem npm install)
 const http = require('http');
-const NIVEIS = {facil:[10,[5,4,3,3,2]],medio:[12,[5,4,4,3,3,3,2,2]],insano:[18,[5,4,2,2,2]],dificil:[15,[5,5,4,4,3,3,3,3,2,2,2,2]]};
+const NIVEIS = {facil:[10,[5,4,3,3,2]],medio:[12,[5,4,4,3,3,3,2,2]],insano:[15,[5,4,3,3,2,2,2]],dificil:[15,[5,5,4,4,3,3,3,3,2,2,2,2]]};
 let N = 10, FROTA = NIVEIS.facil[1];
 const salas = new Map();
 
@@ -18,7 +18,7 @@ function acao(d) {
   const nome = String(d.sala || 'mar').slice(0, 20);
   let sala = salas.get(nome);
   if (!sala || sala.p.every(p => Date.now() - p.visto > 60000)) {
-    if (salas.size >= 30) return { erro: 'Muitas salas abertas. Tente depois.' };
+    if (salas.size >= 500) return { erro: 'Muitas salas abertas. Tente depois.' };
     salas.set(nome, sala = { p: [], vez: 0, fim: null, nivel: ['facil','medio','dificil','insano'].includes(d.nivel) ? d.nivel : 'facil' });
   }
   sala.t = Date.now(); [N, FROTA] = NIVEIS[sala.nivel];
@@ -47,9 +47,15 @@ function acao(d) {
     sala.p.forEach(x => { x.frota = null; x.tiros = []; });
     sala.vez = 1 - sala.fim; sala.fim = null;
   }
+  if (sala.nivel === 'insano' && p.frota && o && o.frota && sala.fim === null) {
+    if (!sala.prazo) sala.prazo = Date.now() + 20000;
+    else if (Date.now() > sala.prazo) { sala.vez = 1 - sala.vez; sala.prazo = Date.now() + 20000; }
+    if (d.a === 'tiro' && p.tiros[p.tiros.length - 1] === d.c) sala.prazo = Date.now() + 20000;
+  } else sala.prazo = 0;
   const cheias = o && o.frota ? o.frota.flatMap(celulas) : [];
   return {
-    nivel: sala.nivel, nomeRival: o ? o.nome : '', rival: !!o && Date.now() - o.visto < 8000, rivalPronto: !!(o && o.frota),
+    restam: sala.prazo ? Math.ceil((sala.prazo - Date.now()) / 1000) : 0,
+    nivel: sala.nivel, nomeRival: o ? o.nome : '', rival: !!o && Date.now() - o.visto < 30000, rivalPronto: !!(o && o.frota),
     frota: p.frota, vez: sala.vez === eu, fim: sala.fim === null ? null : sala.fim === eu,
     meus: p.tiros.map(c => [c, cheias.includes(c)]),
     deles: o ? o.tiros.map(c => [c, !!p.frota && p.frota.some(s => celulas(s).includes(c))]) : [],
@@ -60,15 +66,6 @@ setInterval(() => salas.forEach((s, n) => { if (Date.now() - s.t > 3600000) sala
 
 const HTML = `<!doctype html><html lang="pt-BR"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Batalha Naval</title>
-<style>
-body{margin:0;background:#06202e;color:#e8f4f2;font:16px Trebuchet MS,sans-serif;text-align:center}
-h1{margin:8px;font:28px Impact,sans-serif;letter-spacing:2px}small{display:block;text-align:right;padding:4px 10px;color:#e0b04a}
-canvas{display:block;margin:8px auto;width:min(94vw,62vh);aspect-ratio:1;border:4px solid #5d6b72;border-radius:6px;touch-action:manipulation}
-#mini{width:min(46vw,28vh)}
-button{font:bold 16px inherit;padding:11px 16px;margin:4px;border:0;border-radius:6px;background:#e0b04a;color:#06202e}
-#msg{min-height:44px;padding:0 10px;font-weight:bold}.treme{animation:t .5s}
-@keyframes t{20%,60%{transform:translate(-7px,4px)}40%,80%{transform:translate(7px,-4px)}}
-</style>
 <small>PSH.Evolution</small><h1>BATALHA NAVAL</h1><div id="msg">Toque para embarcar</div>
 <button id="ini">Entrar no combate</button>
 <div id="jogo" hidden><canvas id="mar" width="500" height="500"></canvas>
@@ -76,7 +73,7 @@ button{font:bold 16px inherit;padding:11px 16px;margin:4px;border:0;border-radiu
 <button id="rev" hidden>Revanche</button><canvas id="mini" width="500" height="500" hidden></canvas></div>
 <script>
 let N=10,$=i=>document.getElementById(i),FROTA=[5,4,3,3,2],NOMES=['Porta-aviões','Encouraçado','Cruzador','Submarino','Destróier'];
-const sala=new URLSearchParams(location.search).get('sala')||'mar';
+const sala=new URLSearchParams(location.search).get('sala')||'';
 const id=sessionStorage.id||(sessionStorage.id=Math.random().toString(36).slice(2));
 let frota=[],vertical=false,est=null,ac,parts=[],vistos=null,ocupado=false;
 const cel=s=>Array.from({length:s.l},(_,i)=>(s.y+(s.v?i:0))*N+s.x+(s.v?0:i));
@@ -105,7 +102,7 @@ navios.forEach(s=>navio(g,s,!meu||cel(s).every(c=>tiros.some(a=>a[0]===c))));
 for(const [c,a] of tiros){const x=c%N*50+25,y=(c/N|0)*50+25;if(a){for(let i=0;i<3;i++){g.fillStyle=['#e8361acc','#ff9d1ecc','#fff3a0'][i];g.beginPath();g.arc(x,y-i*4,16-i*5+Math.sin(t/80+i+c)*2,0,7);g.fill()}}else{g.strokeStyle='#fffc';g.lineWidth=3;g.beginPath();g.arc(x,y,9+Math.sin(t/300+c)*2,0,7);g.stroke()}}
 for(const p of parts)if(p.cv===cv.id){g.fillStyle=p.cor;g.fillRect(p.x,p.y,6,6)}}
 function anima(t){for(const p of parts){p.x+=p.dx;p.y+=p.dy;p.dy+=.12;p.vida--}parts=parts.filter(p=>p.vida>0);desenha($('mar'),t);desenha($('mini'),t);requestAnimationFrame(anima)}
-async function envia(extra){try{const r=await(await fetch('/api',{method:'POST',body:JSON.stringify({sala,id,...extra})})).json();trata(r)}catch(e){$('msg').textContent='Sem sinal com a box. Tentando de novo...'}}
+async function envia(extra){try{const r=await(await fetch('/api',{method:'POST',body:JSON.stringify({sala,id,...extra})})).json();trata(r)}catch(e){$('msg').textContent='Sem conexão. Tentando de novo...'}}
 function trata(r){if(r.erro){$('msg').textContent=r.erro;return}
 const antes=est;est=r;if(r.frota)frota=r.frota;else if(antes&&antes.frota)sortear();
 const n=[r.meus.length,r.deles.length];
@@ -145,13 +142,15 @@ http.createServer({ requestTimeout: 10000, headersTimeout: 5000 }, (req, res) =>
     });
     return;
   }
+  const foto = /^\/ajuda\/([1-5])\.jpg$/.exec(req.url);
+  if (foto) return require('fs').readFile(__dirname + '/ajuda/' + foto[1] + '.jpg', (e, img) => { res.writeHead(e ? 404 : 200, { 'Content-Type': 'image/jpeg' }); res.end(img); });
   res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); res.end(HTML.replace('</html>', () => extra() + '</html>'));
 }).listen(process.env.PORT || 3006, () => console.log('Batalha Naval no ar, porta ' + (process.env.PORT || 3006)));
 function extra(){try{return require('fs').readFileSync(__dirname+'/extra.html','utf8')}catch(e){return ''}}
 //BOT
 const acaoBase = acao;
 const sorte = n => Math.random() * n | 0;
-const vivo = x => !!x && Date.now() - x.visto < 8000;
+const vivo = x => !!x && Date.now() - x.visto < 30000;
 const maquina = new Map(), pedidos = new Map();
 function sortearCpu(nivel) {
   const [t, f] = NIVEIS[nivel], lista = [], usadas = new Set();
@@ -164,11 +163,31 @@ function sortearCpu(nivel) {
   return lista;
 }
 function mira(s) {
-  const [eu, bot] = s.p, livre = c => c >= 0 && c < N * N && !bot.tiros.includes(c);
-  const feridos = eu.frota.filter(n => !afundado(n, bot.tiros)).flatMap(celulas).filter(c => bot.tiros.includes(c));
-  const perto = feridos.flatMap(c => [c - N, c + N, c % N ? c - 1 : -1, c % N < N - 1 ? c + 1 : -1]).filter(livre);
-  const usar = perto.length && (s.nivel !== 'facil' || Math.random() < .5) ? perto : [...Array(N * N).keys()].filter(livre);
-  return usar[sorte(usar.length)];
+  const [eu, bot] = s.p, todas = [...Array(N * N).keys()], tiro = new Set(bot.tiros);
+  const livre = c => c >= 0 && c < N * N && !tiro.has(c);
+  const fundos = eu.frota.filter(n => afundado(n, bot.tiros)), mortos = new Set(fundos.flatMap(celulas));
+  const feridos = new Set(eu.frota.flatMap(celulas).filter(c => tiro.has(c) && !mortos.has(c)));
+  const um = l => l[sorte(l.length)];
+  const viz = c => [c - N, c + N, c % N ? c - 1 : -1, c % N < N - 1 ? c + 1 : -1];
+  const perto = [...feridos].flatMap(viz).filter(livre);
+  if (s.nivel === 'insano') { // conta onde os navios restantes ainda cabem
+    const restam = eu.frota.filter(n => !fundos.includes(n)).map(n => n.l), peso = new Array(N * N).fill(0);
+    for (const l of restam) for (const v of [false, true]) for (let y = 0; y + (v ? l : 1) <= N; y++) for (let x = 0; x + (v ? 1 : l) <= N; x++) {
+      const cs = celulas({ l, x, y, v });
+      if (cs.some(c => mortos.has(c) || (tiro.has(c) && !feridos.has(c)))) continue;
+      const w = 1 + 50 * cs.filter(c => feridos.has(c)).length;
+      cs.forEach(c => { if (!tiro.has(c)) peso[c] += w; });
+    }
+    const max = Math.max(...todas.filter(livre).map(c => peso[c]));
+    return um(todas.filter(c => livre(c) && peso[c] === max));
+  }
+  if (s.nivel === 'dificil') { // segue a linha do navio atingido
+    const linha = [...feridos].flatMap(c => viz(c).filter((v, i) => livre(v) && feridos.has(viz(c)[i ^ 1])));
+    if (linha.length) return um(linha);
+  }
+  if (perto.length && (s.nivel !== 'facil' || Math.random() < .4)) return um(perto);
+  const xadrez = todas.filter(c => livre(c) && (c % N + (c / N | 0)) % 2 === 0);
+  return um(s.nivel === 'dificil' && xadrez.length ? xadrez : todas.filter(livre));
 }
 function contraCpu(d) {
   if (d.novo) salas.delete(d.sala);
@@ -221,7 +240,16 @@ setInterval(() => {
 acao = function (d) {
   if (!d || typeof d !== 'object') return { erro: 'Pedido inválido' };
   if (d.a === 'criar') d.a = undefined;
-  if (maquina.size + pedidos.size > 100) return { erro: 'Servidor cheio' };
+  if (maquina.size + pedidos.size > 2000) return { erro: 'Servidor cheio' };
+  const id = String(d.id || '').slice(0, 40), eu = '~' + id.slice(0, 18);
+  if (!id || id === 'cpu' || (String(d.base || '').startsWith('~') && d.base !== eu) || (d.cpu ? d.sala !== eu : !d.base)) return { erro: 'Pedido inválido' };
+  if (d.a === 'sair') {
+    const base = String(d.base).slice(0, 20), s = salas.get(base);
+    if (s) s.p.forEach(p => { if (p.id === id) p.visto = 0; });
+    salas.delete(eu);
+    for (const mapa of [maquina, pedidos]) mapa.forEach((v, k) => { if (v.id === id) mapa.delete(k); });
+    return { saiu: true };
+  }
   return acaoJogo(d);
 };
 //ANTI
@@ -231,5 +259,5 @@ function abuso(req) {
   if (!abuso.m || agora - abuso.t > 10000) { abuso.m = new Map(); abuso.t = agora; }
   const n = (abuso.m.get(ip) || 0) + 1;
   abuso.m.set(ip, n);
-  return n > 600 || abuso.m.size > 200;
+  return n > 600 || abuso.m.size > 5000;
 }
