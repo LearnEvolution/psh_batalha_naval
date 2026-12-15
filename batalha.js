@@ -142,6 +142,9 @@ http.createServer({ requestTimeout: 10000, headersTimeout: 5000 }, (req, res) =>
     });
     return;
   }
+  if (req.url === '/estilo.css') return require('fs').readFile(__dirname + '/publico/estilo.css', (e, css) => { res.writeHead(e ? 404 : 200, { 'Content-Type': 'text/css; charset=utf-8', 'Cache-Control': 'no-cache' }); res.end(css); });
+  const pub = /^\/(cenas|placar)\.js$/.exec(req.url);
+  if (pub) return require('fs').readFile(__dirname + '/publico/' + pub[1] + '.js', (e, src) => { res.writeHead(e ? 404 : 200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache' }); res.end(src); });
   const foto = /^\/ajuda\/([1-5])\.jpg$/.exec(req.url);
   if (foto) return require('fs').readFile(__dirname + '/ajuda/' + foto[1] + '.jpg', (e, img) => { res.writeHead(e ? 404 : 200, { 'Content-Type': 'image/jpeg' }); res.end(img); });
   res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); res.end(HTML.replace('</html>', () => extra() + '</html>'));

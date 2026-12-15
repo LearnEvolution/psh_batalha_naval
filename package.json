@@ -1,1 +1,1 @@
-{"name":"batalha-naval","version":"2.0.0","description":"Batalha Naval multiplayer para celular, em Node.js sem dependências","scripts":{"start":"node batalha.js"},"engines":{"node":">=18"},"license":"UNLICENSED"}
+{"name":"batalha-naval","version":"2.1.0","description":"Batalha Naval multiplayer para celular, em Node.js sem dependências de execução","scripts":{"start":"node batalha.js","css":"node ferramentas/construir-css.mjs"},"devDependencies":{"tailwindcss":"^4.3.3"},"engines":{"node":">=18"},"license":"UNLICENSED"}

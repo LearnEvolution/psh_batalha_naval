@@ -1,0 +1,58 @@
+:root{--fundo:#07131f;--painel:#0e2233;--borda:#24495f;--texto:#eaf2f8;--suave:#93abc0;--ouro:#d4a64a}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{overscroll-behavior:none}
+body{margin:0;padding-bottom:12px;background:radial-gradient(circle at top,#12344c,var(--fundo) 70%) fixed;color:var(--texto);font:15px system-ui,sans-serif;text-align:center}
+body>small,h1,#aviso.x{display:none}
+.marca{display:flex;align-items:center;gap:6px;padding:8px 12px;font-size:12px;font-weight:600;color:var(--suave)}.marca svg{width:22px;height:22px}
+.titulo{font:26px 'Black Ops One',Impact,sans-serif;letter-spacing:3px;color:var(--texto);margin:2px}
+#duelo{color:var(--ouro);font-weight:700}#msg{padding:4px 8px;font-weight:600;font-size:13px}
+canvas{display:block;margin:4px auto;aspect-ratio:1;border:2px solid var(--borda);border-radius:10px;touch-action:manipulation;box-shadow:0 8px 24px #0008}
+#mar{width:min(94vw,48dvh)}#mini{width:min(40vw,20dvh)}
+button{margin:4px;padding:11px 14px;border:1px solid var(--borda);border-radius:10px;background:var(--painel);color:var(--texto);font:600 14px system-ui,sans-serif}
+button:active{transform:scale(.97)}
+#ok,#zarpar,#menu button:first-of-type{background:var(--ouro);border-color:var(--ouro);color:var(--fundo)}
+#placar{font-size:12px;color:var(--suave)}
+#entrada{position:fixed;inset:0;z-index:5;overflow:auto;padding-bottom:130px;background:radial-gradient(circle at top,#14405c,var(--fundo) 75%)}
+
+
+
+#cena{position:fixed;left:0;bottom:0;width:100%;height:120px;pointer-events:none}#cena .o{animation:onda 6s linear infinite}#cena .o2{animation:onda 10s linear infinite reverse}#cena .b{animation:navega 16s linear infinite}
+@keyframes onda{to{transform:translateX(-200px)}}@keyframes navega{from{transform:translateX(-160px)}to{transform:translateX(420px)}}
+#painel,#menu,#saiu,#aviso{position:fixed;left:6%;right:6%;padding:14px;background:var(--painel);border:1px solid var(--ouro);border-radius:14px;box-shadow:0 16px 40px #000a}
+#painel{bottom:12px;z-index:4}#menu,#saiu{top:28%;z-index:6}#menu button{display:block;width:100%;margin:8px 0}
+#aviso{top:40%;display:none;pointer-events:none;font-weight:700;z-index:6}
+#fim{position:fixed;inset:0;z-index:6;overflow:hidden;background:#000}
+body.treme #mar,body.treme #mini{animation:t .5s}@keyframes t{20%,60%{transform:translate(-7px,4px)}40%,80%{transform:translate(7px,-4px)}}
+#voltar{position:fixed;top:2px;right:6px;z-index:9;padding:7px 12px}
+#maq{background:var(--ouro);color:var(--fundo);border-color:var(--ouro);font-size:17px}
+
+
+
+
+
+#guia{position:fixed;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px;overflow:auto;background:var(--fundo)}
+#guia img{width:auto;max-width:94vw;height:56dvh;object-fit:contain;border:1px solid var(--borda);border-radius:12px}
+#guia h2{margin:2px;font-size:17px;color:var(--ouro)}#guia ol{margin:0;padding-left:22px;text-align:left;max-width:360px;line-height:1.45}
+#guia nav{display:flex;margin-top:auto}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:7}
+#flash{position:fixed;inset:0;pointer-events:none;z-index:7;opacity:0;transition:opacity .5s;background:radial-gradient(circle,#fff6d0,#ff8a2b99 45%,transparent 75%)}
+#cine{position:fixed;left:0;right:0;top:34%;z-index:7;pointer-events:none;font:42px 'Black Ops One',Impact,sans-serif;letter-spacing:4px;color:#fff;text-shadow:0 0 18px #ff6a1a,0 0 40px #ff3b1a,0 4px 0 #7a1a0c;opacity:0}
+#cine.vai{animation:cine 1.9s ease-out}@keyframes cine{0%{opacity:0;transform:scale(2.6)}12%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:scale(1.15)}}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:7;background:radial-gradient(ellipse at center,transparent 55%,#000a 100%)}
+.titulo{background:linear-gradient(100deg,#8fa7ba 20%,#fff 40%,var(--ouro) 50%,#fff 60%,#8fa7ba 80%) 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:brilho 4s ease-in-out infinite;filter:drop-shadow(0 3px 8px #0009)}
+@keyframes brilho{0%{background-position:100% 0}60%,100%{background-position:-60% 0}}
+
+#entrada::before{content:"";position:absolute;inset:0;background:conic-gradient(from 0deg at 50% -10%,transparent 0 40%,#7fd6ff14 45%,transparent 50% 100%);animation:farol 9s ease-in-out infinite alternate;pointer-events:none}
+@keyframes farol{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+#maq{position:relative;overflow:hidden;animation:pulsa 2.4s ease-in-out infinite}
+@keyframes pulsa{0%,100%{box-shadow:0 0 8px #d4a64a55,inset 0 1px 0 #fff6}50%{box-shadow:0 0 30px #ffd36bcc,0 0 6px #ffe9a8,inset 0 1px 0 #fff9}}
+#maq::after{content:"";position:absolute;top:0;left:-70%;width:40%;height:100%;background:linear-gradient(100deg,transparent,#fffa,transparent);transform:skewX(-20deg);animation:varre 3.2s ease-in-out infinite}
+@keyframes varre{0%,55%{left:-70%}100%{left:130%}}
+#ceu{position:fixed;inset:0;pointer-events:none;z-index:0}
+#ceu i{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;animation:pisca 3s ease-in-out infinite}@keyframes pisca{50%{opacity:.15}}
+#ceu b{position:absolute;right:9%;top:5%;width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fffbe8,#e8dcaa 60%,#b9ad7e);box-shadow:0 0 40px #fff6c855,0 0 90px #fff6c822}
+#ceu u{position:absolute;top:12%;left:-10%;width:90px;height:2px;background:linear-gradient(90deg,transparent,#fff);transform:rotate(25deg);opacity:0;animation:estrela 8s linear infinite}
+@keyframes estrela{0%,88%{opacity:0;transform:translate(0,0) rotate(25deg)}90%{opacity:1}100%{opacity:0;transform:translate(60vw,30vh) rotate(25deg)}}
+#cena .lamp{transform-origin:61px 41px;animation:giraf 4s linear infinite}@keyframes giraf{to{transform:rotate(360deg)}}
+#cena .lampada{animation:pisca 1s ease-in-out infinite}

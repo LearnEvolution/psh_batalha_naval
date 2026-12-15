@@ -1,0 +1,25 @@
+@import "tailwindcss";
+
+/* Paleta "Oceano Tático" */
+@theme {
+  --color-fundo: #07131f;
+  --color-painel: #0e2233;
+  --color-borda: #24495f;
+  --color-texto: #eaf2f8;
+  --color-suave: #93abc0;
+  --color-facil: #1f8a4c;
+  --color-medio: #2472c8;
+  --color-dificil: #c2650c;
+  --color-insano: #c43535;
+  --font-titulo: 'Black Ops One', Impact, sans-serif;
+  --animate-sobe: sobe .9s cubic-bezier(.2,.8,.2,1) both;
+  --animate-pop: pop .6s cubic-bezier(.2,1.6,.4,1) both;
+  --animate-entra: entra .9s cubic-bezier(.2,1.2,.4,1) both;
+  @keyframes pop { from { opacity: 0; transform: scale(0) rotate(-90deg); } }
+  @keyframes entra { from { opacity: 0; transform: scale(2.4); } }
+  @keyframes sobe { from { opacity: 0; transform: translateY(30px) scale(.96); } }
+}
+/* o dourado muda conforme o tema escolhido no jogo */
+@theme inline { --color-ouro: var(--ouro); }
+
+/*@legado*/

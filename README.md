@@ -6,6 +6,7 @@
 
 ![Node.js](https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)
 ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS_v4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)
 ![Canvas](https://img.shields.io/badge/Canvas_2D-0e5a78?style=for-the-badge)
 ![Web Audio](https://img.shields.io/badge/Web_Audio_API-c2650c?style=for-the-badge)
 ![OpenWrt](https://img.shields.io/badge/Roda_no_OpenWrt-00b5e2?style=for-the-badge)
@@ -29,7 +30,8 @@ Batalha Naval multiplayer para celular: posicione a frota, desafie um amigo ou e
 - 👥 **Duelo online** por link de convite ou por número de sala.
 - 🧠 **IA diferente em cada nível** (veja a tabela abaixo). A máquina nunca enxerga a sua frota.
 - 💥 **Cinema no celular**: explosões com partículas, respingos, tela tremendo, vibração e som sintetizado.
-- 🎆 **Vitória e derrota com personalidade**: fogos, confete dourado e estrelas por precisão; chuva, relâmpagos e navio afundando.
+- 🌅 **Vitória e derrota em cena**: nascer do sol com fogos de artifício e estrelas por precisão; ou um navio em chamas afundando entre fumaça e brasas, tudo desenhado em Canvas 2D.
+- 🏆 **Pontuação e 10 troféus** (precisão, sequência de vitórias, nível Insano e mais). O progresso fica salvo no próprio aparelho.
 - 🎨 **3 temas** (Oceano, Patrulha noturna, Alvorada) e botão de som.
 - ❓ **Tutorial ilustrado** dentro do jogo.
 - 🏆 Patentes por vitórias.
@@ -73,6 +75,7 @@ sequenceDiagram
 - **Zero dependências**: só o módulo `http` do Node. Roda até em um roteador (o serviço limita o Node a 64 MB).
 - **HTTP simples em vez de WebSocket**: menos código, funciona atrás de qualquer proxy.
 - **Proteções**: limite de pedidos por IP, limite de salas, tamanho máximo de requisição e salas inativas removidas após 5 minutos.
+- **Tailwind CSS v4 compilado**: o estilo é gerado em `publico/estilo.css` e versionado, então o servidor continua sem nenhuma dependência para rodar. O Tailwind só é usado no desenvolvimento.
 - **Efeitos 100% sintetizados**: sons pela Web Audio API e partículas no Canvas, sem arquivos de áudio.
 
 ## 🚀 Como rodar
@@ -88,6 +91,13 @@ Abra `http://localhost:3006`. Para jogar com alguém na mesma rede Wi-Fi, use o 
 
 Requer **Node.js 18 ou superior**.
 
+**Mexendo no visual (Tailwind)**
+```bash
+npm install      # só para desenvolver; baixa o Tailwind
+npm run css      # gera publico/estilo.css
+```
+A paleta (`fundo`, `painel`, `ouro`, `facil`...) fica em `fonte/entrada.css`. Navegadores recentes são necessários (Chrome 111+, Safari 16.4+, Firefox 128+).
+
 **Em um roteador OpenWrt** — o arquivo `batalha.init` é um serviço `procd` que inicia o jogo no boot, com reinício automático e limite de memória.
 
 ## 🗂️ Estrutura
@@ -97,11 +107,14 @@ extra.html     interface: efeitos, sons, menus e tutorial
 ajuda/         fotos do tutorial dentro do jogo
 docs/          imagens deste README
 batalha.init   serviço para OpenWrt
+fonte/         entrada do Tailwind (paleta) e CSS próprio das animações
+ferramentas/   script que compila o CSS
+publico/       estilo.css gerado, cenas.js (vitória e derrota) e placar.js (pontos e troféus)
 ```
 
 ## 🔭 Próximos passos
 - Reorganizar o front-end em arquivos separados e adicionar testes automatizados das regras.
-- Compilar o estilo com Tailwind CSS.
+- Converter também a tela de jogo e os painéis para classes Tailwind.
 - Ranking online.
 
 ## 👨‍💻 Autoria
