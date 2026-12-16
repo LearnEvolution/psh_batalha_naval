@@ -157,7 +157,7 @@ const envioFim=envia;envia=function(e){return saindo?Promise.resolve():envioFim(
 $('voltar').onclick=voltar;
 const entrarFim=$('ini').onclick;$('ini').onclick=()=>{$('voltar').hidden=false;entrarFim()};
 $('sl').placeholder='Ex.: 4821';$('nm').placeholder='Seu nome';$('sl').inputMode='numeric';
-$('som').textContent='Som: ligado';$('som').onclick=()=>{if(!ac)return;const on=ac.state==='running';on?ac.suspend():ac.resume();$('som').textContent='Som: '+(on?'desligado':'ligado')};
+$('som').textContent='Som: ligado';$('som').onclick=()=>{if(!ac)return;mudo=!mudo;mudo?ac.suspend():ac.resume().catch(()=>{});atualizaSom()};
 const limpa=document.createElement('button');limpa.textContent='Limpar';$('sort').after(limpa);limpa.onclick=()=>{frota=[];sel=-1};
 const proximo=()=>{const r=[...FROTA];for(const s of frota)r.splice(r.indexOf(s.l),1);return r[0]};
 const dica=()=>frota[sel]?'Girar, ou toque de novo no navio para retirar':proximo()?'Toque no mar: navio de '+proximo()+' casas':'Frota completa! Toque em Pronto';
@@ -219,10 +219,10 @@ const como=criar('❓ Como jogar',()=>mostra(0));como.className='relative z-[1] 
 const fx=$('fx'),fg=fx.getContext('2d'),P=[];let fxOn=false;
 const ajusta=()=>{fx.width=innerWidth;fx.height=innerHeight};ajusta();addEventListener('resize',ajusta);
 const rnd=(a,b)=>a+Math.random()*(b-a);
-function boom(grande,vol){if(navigator.vibrate)navigator.vibrate(grande?[40,30,90]:25);if(!ac||ac.state!=='running')return;const n=ac.sampleRate*(grande?1.1:.55),b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);
+function boom(grande,vol){if(navigator.vibrate)navigator.vibrate(grande?[40,30,90]:25);if(!audioOk())return;const n=ac.sampleRate*(grande?1.1:.55),b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);
 for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);const s=ac.createBufferSource(),f=ac.createBiquadFilter(),v=ac.createGain();
 s.buffer=b;f.type='lowpass';f.frequency.setValueAtTime(grande?1400:900,ac.currentTime);f.frequency.exponentialRampToValueAtTime(90,ac.currentTime+.6);v.gain.value=vol||(grande?.7:.45);s.connect(f).connect(v).connect(ac.destination);s.start()}
-function splash(){if(typeof nota==='function'&&ac&&ac.state==='running'){nota(520,0,.12,'sine',.12);nota(300,.05,.2,'sine',.1)}}
+function splash(){if(typeof nota==='function'&&audioOk()){nota(520,0,.12,'sine',.12);nota(300,.05,.2,'sine',.1)}}
 function pos(id,c){const r=$(id).getBoundingClientRect();return[r.left+(c%N+.5)/N*r.width,r.top+((c/N|0)+.5)/N*r.height,r.width/N]}
 function lanca(x,y,s,tipo){
 if(tipo==='agua'){P.push({x,y,r:2,vr:s*1.4,life:0,max:.7,tipo:'anel',cor:'180,230,255'});P.push({x,y,r:2,vr:s*.8,life:.1,max:.8,tipo:'anel',cor:'255,255,255'});
@@ -258,7 +258,7 @@ ceu.insertAdjacentHTML('beforeend','<b></b><u></u>');$('entrada').prepend(ceu);
 $('cena').querySelector('.b').insertAdjacentHTML('beforeend','<g class="lamp"><defs><linearGradient id="fz" x1="0" x2="1"><stop offset="0" stop-color="#fff6c8" stop-opacity=".95"/><stop offset="1" stop-color="#fff6c8" stop-opacity="0"/></linearGradient></defs><path d="M61 41L330 12V70Z" fill="url(#fz)"/><path d="M61 41L-210 12V70Z" fill="url(#fz)"/></g><circle class="lampada" cx="61" cy="41" r="6" fill="#fff3a8"/><circle cx="61" cy="41" r="14" fill="#ffe27a" opacity=".35"/>');
 let uiAc;
 function tom(a,f,q,d,tipo,vol){const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+q;o.type=tipo;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d)}
-function clique(ouro){const a=ac||uiAc||(uiAc=new(window.AudioContext||window.webkitAudioContext)());if(a===ac&&a.state!=='running')return;if(a.state==='suspended')a.resume();
+function clique(ouro){const a=ac||uiAc||(uiAc=new(window.AudioContext||window.webkitAudioContext)());if(a===ac&&!audioOk())return;if(a!==ac&&a.state==='suspended')a.resume();if(ac&&uiAc&&uiAc!==ac){uiAc.close().catch(()=>{});uiAc=null}
 if(ouro){tom(a,523,0,.35,'sine',.1);tom(a,784,.06,.4,'sine',.09);tom(a,1047,.12,.5,'triangle',.06)}else{tom(a,880,0,.07,'triangle',.07);tom(a,1320,.03,.06,'sine',.04)}
 if(navigator.vibrate)navigator.vibrate(ouro?18:8)}
 document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button');if(b&&!b.disabled)clique(b.id==='maq')},true);
@@ -269,19 +269,19 @@ if(!fxOn){fxOn=true;ultimo=performance.now();requestAnimationFrame(roda)}}
 function foguete(){P.push({x:rnd(.15,.85)*innerWidth,y:innerHeight*.92,vx:0,vy:-rnd(560,700),g:430,life:0,max:rnd(.95,1.2),tipo:'gota',cor:'255,230,160',r:3,ao:p=>estoura(p.x,p.y)});if(!fxOn){fxOn=true;ultimo=performance.now();requestAnimationFrame(roda)}}
 const fechaF0=fechaFim;fechaFim=function(){if(!$('fim').hidden){$('jogo').style.filter='';fogosT.forEach(clearTimeout);fogosT=[];P.length=0}fechaF0()};
 </script>
-<script src="/placar.js"></script><script src="/cenas.js"></script>
+<script src="/placar.js"></script><script src="/cenas.js"></script><script src="/musica.js"></script>
 <script>
 let paraCena=null;
-const fechaCena0=fechaFim;fechaFim=function(){if(paraCena){paraCena();paraCena=null}fechaCena0()};
+const fechaCena0=fechaFim;fechaFim=function(){if(paraCena){paraCena();paraCena=null;Musica.parar()}fechaCena0()};
 const FRASES=['Todo grande almirante já perdeu uma batalha.','O mar não perdoa, mas ensina.','Recolha a frota. A revanche espera.'];
 const estrela=(on,i)=>'<svg viewBox="0 0 40 40" class="h-11 w-11 animate-pop" style="animation-delay:'+(1+i*.45)+'s"><polygon points="20,2 25,15 39,15 28,24 32,38 20,30 8,38 12,24 1,15 15,15" fill="'+(on?'#ffd24a':'#3b4650')+'" stroke="'+(on?'#fff3b0':'#566370')+'" stroke-width="1.5"/></svg>';
 const COPA='<svg viewBox="0 0 64 64" class="h-16 w-16 animate-pop drop-shadow-[0_0_12px_rgba(255,200,60,.7)]"><defs><linearGradient id="tg" x1="0" x2="1"><stop offset="0" stop-color="#fff0a8"/><stop offset=".5" stop-color="#e0a526"/><stop offset="1" stop-color="#9a6a10"/></linearGradient></defs><path d="M16 8h32v14c0 10-7 18-16 18S16 32 16 22Z" fill="url(#tg)"/><path d="M16 12H6c0 10 4 16 12 18M48 12h10c0 10-4 16-12 18" fill="none" stroke="url(#tg)" stroke-width="4"/><rect x="28" y="40" width="8" height="10" fill="url(#tg)"/><rect x="20" y="50" width="24" height="6" rx="2" fill="url(#tg)"/></svg>';
-function grave(){if(!ac||ac.state!=='running')return;const o=ac.createOscillator(),g=ac.createGain(),f=ac.createBiquadFilter(),t=ac.currentTime;o.type='sawtooth';o.frequency.setValueAtTime(90,t);o.frequency.exponentialRampToValueAtTime(32,t+4);g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.001,t+4.2);f.type='lowpass';f.frequency.value=220;o.connect(f).connect(g).connect(ac.destination);o.start();o.stop(t+4.3)}
+function grave(){if(!audioOk())return;const o=ac.createOscillator(),g=ac.createGain(),f=ac.createBiquadFilter(),t=ac.currentTime;o.type='sawtooth';o.frequency.setValueAtTime(90,t);o.frequency.exponentialRampToValueAtTime(32,t+4);g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.001,t+4.2);f.type='lowpass';f.frequency.value=220;o.connect(f).connect(g).connect(ac.destination);o.start();o.stop(t+4.3)}
 function contar(el,ate){const ini=performance.now(),d=1600;(function q(a){const k=Math.min(1,(a-ini)/d);el.textContent=Math.round(ate*(1-Math.pow(1-k,3))).toLocaleString('pt-BR');if(k<1&&el.isConnected)requestAnimationFrame(q)})(ini)}
-final=function(v){const f=$('fim'),m=est.meus||[],deles=est.deles||[],acertos=m.filter(a=>a[1]).length;
+final=function(v){Musica.tensao(false);const f=$('fim'),m=est.meus||[],deles=est.deles||[],acertos=m.filter(a=>a[1]).length;
 const afundou=(est.afundados||[]).filter(s=>cel(s).every(c=>m.some(a=>a[0]===c))).length,perdeu=frota.filter(s=>cel(s).every(c=>deles.some(a=>a[0]===c))).length;
 const r=Placar.registra({venceu:v,nivel:est.nivel,contraMaquina:cpu,tiros:m.length,acertos,afundou,perdeu,restaram:frota.length-perdeu});
-const e=r.precisao>=60?3:r.precisao>=40?2:1,som=ac&&ac.state==='running';
+const e=r.precisao>=60?3:r.precisao>=40?2:1,som=audioOk();
 f.hidden=false;f.className='';f.onclick=()=>{fechaFim();menu()};
 const pill=r.novos.map((t,i)=>'<span class="animate-pop rounded-full border border-ouro bg-painel px-3 py-1 text-xs font-semibold text-ouro" style="animation-delay:'+(2.2+i*.4)+'s">'+t.icone+' '+t.nome+'</span>').join('');
 f.innerHTML='<canvas id="cenaFim" class="absolute inset-x-0 top-0 h-[58%] w-full"></canvas><div class="absolute inset-x-0 bottom-0 flex h-[50%] flex-col items-center gap-1.5 bg-linear-to-t from-fundo from-70% to-transparent px-5 pb-4 pt-10 text-center">'
@@ -294,14 +294,24 @@ f.innerHTML='<canvas id="cenaFim" class="absolute inset-x-0 top-0 h-[58%] w-full
 paraCena=Cenas[v?'vitoria':'derrota']($('cenaFim'));setTimeout(()=>contar($('pts'),r.pontos),900);
 const ag=(fn,ms)=>fogosT.push(setTimeout(fn,ms));
 if(v){for(let i=0;i<10;i++)ag(foguete,900+i*600);
-if(som){[[392,0,.15],[392,.18,.15],[392,.36,.15],[523,.54,.5],[440,1.1,.2],[523,1.3,.2]].forEach(([fr,q,d])=>tom(ac,fr,q+.1,d,'sawtooth',.06));[523,659,784,1047].forEach(fr=>tom(ac,fr,1.6,1.6,'sawtooth',.045));ag(()=>boom(true),1600)}
+if(som){Musica.vitoria();ag(()=>boom(true,.3),8000)}
 if(navigator.vibrate)navigator.vibrate([80,60,80,60,250])}
-else{if(som){ag(()=>boom(true),300);ag(grave,500);[[196,0],[233,.05],[294,.1]].forEach(([fr,q])=>tom(ac,fr,q+.3,3,'triangle',.08))}if(navigator.vibrate)navigator.vibrate([300,100,500])}
-festa=setTimeout(()=>{fechaFim();menu()},v?11500:10000)};
+else{if(som){Musica.derrota();ag(()=>boom(true),300);ag(grave,500)}if(navigator.vibrate)navigator.vibrate([300,100,500])}
+festa=setTimeout(()=>{fechaFim();menu()},v?11500:12500)};
 const tro=document.createElement('div');tro.id='trofeus';tro.hidden=true;tro.className='fixed inset-0 z-[8] overflow-auto bg-fundo p-4 text-center';document.body.append(tro);
 function abreTrofeus(){const p=Placar.ler(),n=x=>x.toLocaleString('pt-BR');
 tro.innerHTML='<div class="mx-auto max-w-md"><h2 class="font-titulo text-3xl text-ouro">TROFÉUS</h2><p class="my-1 text-suave">'+patente()+' · '+p.vitorias+' vitórias em '+p.partidas+' partidas</p><div class="my-3 rounded-2xl border border-borda bg-painel p-4"><div class="text-4xl font-bold tabular-nums text-ouro">'+n(p.total)+'</div><div class="text-xs text-suave">pontos totais · melhor partida: '+n(p.melhor)+'</div></div><div class="grid grid-cols-2 gap-2.5">'
 +Placar.TROFEUS.map(t=>{const on=p.trofeus[t.id];return '<div class="rounded-xl border p-3 text-center '+(on?'border-ouro bg-painel':'border-borda bg-painel/50 opacity-45 grayscale')+'"><div class="text-3xl">'+(on?t.icone:'🔒')+'</div><div class="mt-1 text-sm font-bold text-texto">'+t.nome+'</div><div class="text-[11px] text-suave">'+t.dica+'</div></div>'}).join('')
 +'</div><button class="'+BTN+' mt-4">← Voltar</button></div>';tro.querySelector('button').onclick=()=>tro.hidden=true;tro.hidden=false}
 como.after(criar('🏆 Troféus e pontuação',abreTrofeus,'','relative z-[1] mx-auto mt-2 block w-[min(90vw,360px)] rounded-xl border border-borda bg-painel py-3.5 text-base font-semibold text-texto active:scale-95'));
+const trataTensao=trata;trata=function(r){trataTensao(r);if(r.erro||r.ocupado||r.ir)return;let alerta=false;
+if(r.frota&&r.rivalPronto&&r.fim===null&&FROTA.length>1){const deles=r.deles||[],minhas=frota.length-frota.filter(s=>cel(s).every(c=>deles.some(a=>a[0]===c))).length;alerta=FROTA.length-(r.afundados||[]).length===1||minhas===1}
+Musica.tensao(alerta)};
+const voltarTensao=voltar;voltar=async function(){Musica.tensao(false);Musica.parar();return voltarTensao()};
+let mudo=false;
+function audioOk(){if(!ac||mudo)return false;if(ac.state!=='running')ac.resume().then(atualizaSom).catch(()=>{});return true}
+function atualizaSom(){const b=$('som');if(b&&ac)b.textContent='Som: '+(mudo?'desligado':ac.state==='running'?'ligado':'pausado, toque')}
+function erroAudio(e){const b=$('som');if(b)b.textContent='Som: erro ('+String(e&&e.message).slice(0,28)+')';console.error(e)}
+['pointerdown','touchstart','visibilitychange'].forEach(ev=>document.addEventListener(ev,()=>{if(ac&&!mudo&&ac.state!=='running')ac.resume().then(atualizaSom).catch(()=>{})},true));
+const trataSom=trata;trata=function(r){trataSom(r);if(ac&&!ac.vigiado){ac.vigiado=1;ac.addEventListener('statechange',atualizaSom)}};
 </script>

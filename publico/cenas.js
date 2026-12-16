@@ -3,15 +3,32 @@ const Cenas = (() => {
   const rnd = (a, b) => a + Math.random() * (b - a);
   const suave = k => k * k * (3 - 2 * k);
 
-  // Navio de guerra em coordenadas locais (0,0 = linha d'água, no centro do casco).
-  function navio(g, cor) {
-    g.fillStyle = cor.casco; g.beginPath(); g.moveTo(-140, -8); g.lineTo(150, -22); g.quadraticCurveTo(172, -10, 150, 16); g.lineTo(-132, 20); g.closePath(); g.fill();
-    g.fillStyle = cor.faixa; g.fillRect(-134, 8, 272, 5);
-    g.fillStyle = cor.cabine; g.fillRect(-44, -48, 96, 30); g.fillRect(-22, -72, 50, 26); g.fillRect(-92, -34, 40, 14);
-    g.fillStyle = cor.casco; g.fillRect(-78, -66, 18, 36); g.fillRect(4, -116, 4, 46); g.fillRect(-8, -104, 28, 3);
-    g.fillRect(70, -36, 46, 5); g.fillRect(104, -40, 3, 10);
-    g.fillStyle = cor.janela; for (let i = 0; i < 6; i++) g.fillRect(-36 + i * 14, -40, 6, 5);
+  // Navio de guerra em coordenadas locais (0,0 = linha d'água, no meio do casco).
+  // Casco de uma peça só (proa elevada, popa reta); tudo o que está no convés nasce da mesma linha de convés.
+  const SPR = { w: 350, h: 156, ox: 175, oy: 132 };
+  function navio(g, c, bandeira, t = 0) {
+    const casco = new Path2D();
+    casco.moveTo(-150, -20); casco.lineTo(38, -22); casco.quadraticCurveTo(110, -25, 160, -36); casco.quadraticCurveTo(166, -18, 150, 2); casco.lineTo(134, 18); casco.lineTo(-132, 18); casco.quadraticCurveTo(-150, 4, -150, -20); casco.closePath();
+    const vert = (y0, y1, a, b) => { const gr = g.createLinearGradient(0, y0, 0, y1); gr.addColorStop(0, a); gr.addColorStop(1, b); return gr; };
+    g.fillStyle = vert(-36, 18, c.casco1, c.casco2); g.fill(casco);
+    g.save(); g.clip(casco); g.fillStyle = c.faixa; g.fillRect(-160, 7, 330, 7); g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(-160, -22, 330, 2); g.restore();
+    g.fillStyle = c.janela; for (let x = -118; x < 120; x += 16) { g.beginPath(); g.arc(x, -7, 1.8, 0, 7); g.fill(); }
+    const poli = (pts, fill) => { g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fillStyle = fill; g.fill(); };
+    poli([[-80, -22], [-74, -68], [-52, -68], [-46, -22]], vert(-68, -22, c.cabine1, c.cabine2));
+    g.fillStyle = '#0d1216'; g.fillRect(-75, -68, 24, 6); g.fillStyle = c.faixa; g.fillRect(-77, -50, 28, 4);
+    poli([[-34, -22], [-34, -50], [-26, -58], [40, -58], [52, -46], [52, -22]], vert(-58, -22, c.cabine1, c.cabine2));
+    poli([[-16, -58], [-16, -76], [-6, -84], [26, -84], [34, -76], [34, -58]], vert(-84, -58, c.cabine1, c.cabine2));
+    g.fillStyle = c.janela; for (let x = -10; x < 30; x += 8) g.fillRect(x, -74, 5, 4); for (let x = -26; x < 46; x += 11) g.fillRect(x, -44, 6, 4);
+    g.fillStyle = c.mastro; g.fillRect(7, -126, 3, 44); g.fillRect(-8, -112, 34, 2); g.beginPath(); g.ellipse(8.5, -98, 9, 2.6, 0, 0, 7); g.fill();
+    g.strokeStyle = c.mastro; g.globalAlpha = .55; g.lineWidth = .8; g.beginPath(); g.moveTo(8.5, -126); g.lineTo(158, -36); g.moveTo(8.5, -126); g.lineTo(-140, -22); g.stroke(); g.globalAlpha = 1;
+    g.fillStyle = c.cabine2; g.fillRect(80, -34, 30, 12); g.beginPath(); g.arc(95, -34, 8, Math.PI, 0); g.fill(); g.fillStyle = c.mastro; g.fillRect(108, -30, 34, 3);
+    g.fillStyle = c.cabine2; g.fillRect(-132, -32, 30, 10); g.beginPath(); g.arc(-117, -32, 7, Math.PI, 0); g.fill(); g.fillStyle = c.mastro; g.fillRect(-102, -28, 20, 3);
+    g.save(); g.setLineDash([2, 3]); g.strokeStyle = 'rgba(255,255,255,.22)'; g.lineWidth = 1; g.beginPath(); g.moveTo(-146, -27); g.lineTo(-84, -27); g.moveTo(54, -27); g.lineTo(78, -27); g.stroke(); g.restore();
+    if (bandeira) { g.fillStyle = '#d8b24a'; g.beginPath(); g.moveTo(9, -126); g.quadraticCurveTo(24, -126 + Math.sin(t / 150) * 3, 36, -120 + Math.sin(t / 130) * 3); g.lineTo(9, -111); g.fill(); }
   }
+  const COR_FOGO = { casco1: '#4c5762', casco2: '#242c33', faixa: '#7a2a22', cabine1: '#5a6672', cabine2: '#313b43', janela: 'rgba(255,190,90,.9)', mastro: '#2a3137' };
+  const COR_SOMBRA = { casco1: '#101a24', casco2: '#060d14', faixa: '#0b141c', cabine1: '#0f1a23', cabine2: '#08111a', janela: 'rgba(255,200,110,.9)', mastro: '#070e14' };
+  function folha(cor) { const cv = document.createElement('canvas'); cv.width = SPR.w * 2; cv.height = SPR.h * 2; const g = cv.getContext('2d'); g.scale(2, 2); g.translate(SPR.ox, SPR.oy); navio(g, cor); return cv; }
   const ponto = (x, y, esc, ang, lx, ly) => [x + (lx * Math.cos(ang) - ly * Math.sin(ang)) * esc, y + (lx * Math.sin(ang) + ly * Math.cos(ang)) * esc];
   const ondaY = (x, t, base, a) => base + Math.sin(x / 38 + t / 700) * a + Math.sin(x / 17 - t / 450) * a * .4;
 
@@ -29,7 +46,7 @@ const Cenas = (() => {
   function derrota(cv) {
     const { g, w, h } = prepara(cv), fumaca = [], brasas = [], bolhas = [], DUR = 10500;
     const agua = h * .62, esc = Math.min(1.25, w / 330);
-    const pontosFogo = [[-60, -40], [-10, -74], [30, -50], [90, -28], [-100, -26]];
+    const pontosFogo = [[-110, -32], [-62, -44], [-10, -52], [20, -66], [70, -30], [120, -30]], spr = folha(COR_FOGO), luz = document.createElement('canvas'); luz.width = spr.width; luz.height = spr.height; const lg = luz.getContext('2d');
     let raio = 0, proxRaio = 900;
     return laco(t => {
       const p = Math.pow(Math.min(1, t / DUR), 1.7), fogo = Math.pow(1 - p, .6);
@@ -43,7 +60,11 @@ const Cenas = (() => {
       c = g.createRadialGradient(x, agua - 30, 0, x, agua - 30, w * .7); c.addColorStop(0, `rgba(255,120,40,${.38 * fogo})`); c.addColorStop(1, 'rgba(255,60,20,0)'); g.fillStyle = c; g.fillRect(0, 0, w, h);
       g.globalCompositeOperation = 'source-over';
       // navio
-      g.save(); g.translate(x, y); g.rotate(ang); g.scale(esc, esc); navio(g, { casco: '#56626c', faixa: '#8a3128', cabine: '#6a7782', janela: `rgba(255,170,70,${.9 * fogo})` }); g.restore();
+      // o fogo ilumina o navio: brilho desenhado numa camada e recortado pela silhueta
+      lg.setTransform(1, 0, 0, 1, 0, 0); lg.clearRect(0, 0, luz.width, luz.height); lg.setTransform(2, 0, 0, 2, SPR.ox * 2, SPR.oy * 2); lg.globalCompositeOperation = 'lighter';
+      for (const [lx, ly] of pontosFogo) { const r = rnd(26, 40) * fogo + 1, f = lg.createRadialGradient(lx, ly, 0, lx, ly, r); f.addColorStop(0, `rgba(255,150,60,${.55 * fogo})`); f.addColorStop(1, 'rgba(255,80,20,0)'); lg.fillStyle = f; lg.fillRect(lx - r, ly - r, r * 2, r * 2); }
+      lg.globalCompositeOperation = 'destination-in'; lg.drawImage(spr, -SPR.ox, -SPR.oy, SPR.w, SPR.h); lg.globalCompositeOperation = 'source-over';
+      g.save(); g.translate(x, y); g.rotate(ang); g.scale(esc, esc); g.drawImage(spr, -SPR.ox, -SPR.oy, SPR.w, SPR.h); g.globalCompositeOperation = 'lighter'; g.drawImage(luz, -SPR.ox, -SPR.oy, SPR.w, SPR.h); g.restore(); g.globalCompositeOperation = 'source-over';
       // fogo no convés
       g.globalCompositeOperation = 'lighter';
       for (const [lx, ly] of pontosFogo) {
@@ -98,8 +119,7 @@ const Cenas = (() => {
       g.globalCompositeOperation = 'source-over';
       // navio em silhueta, balançando
       const nx = w * (.2 + .3 * suave(Math.min(1, t / 9000))), ny = hor + 10 + Math.sin(t / 500) * 1.6;
-      g.save(); g.translate(nx, ny); g.rotate(Math.sin(t / 700) * .012); g.scale(esc, esc); navio(g, { casco: '#0a1118', faixa: '#14202a', cabine: '#0d161d', janela: 'rgba(255,200,110,.9)' });
-      g.fillStyle = '#d8b24a'; g.beginPath(); g.moveTo(8, -116); g.lineTo(46, -108 + Math.sin(t / 150) * 3); g.lineTo(8, -98); g.fill(); g.restore();
+      g.save(); g.translate(nx, ny); g.rotate(Math.sin(t / 700) * .012); g.scale(esc, esc); navio(g, COR_SOMBRA, true, t); g.restore();
       g.globalCompositeOperation = 'lighter'; if (Math.random() < .6) poeira.push({ x: rnd(0, w), y: h * .6 + rnd(0, h * .4), vy: -rnd(6, 20), v: 0, max: rnd(2, 4) });
       for (let i = poeira.length - 1; i >= 0; i--) { const d = poeira[i]; d.v += 1 / 60; if (d.v > d.max) { poeira.splice(i, 1); continue; } d.y += d.vy / 60; g.fillStyle = `rgba(255,214,120,${.5 * Math.sin(Math.PI * d.v / d.max)})`; g.fillRect(d.x, d.y, 2, 2); }
       g.globalCompositeOperation = 'source-over';

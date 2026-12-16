@@ -31,6 +31,7 @@ Batalha Naval multiplayer para celular: posicione a frota, desafie um amigo ou e
 - 🧠 **IA diferente em cada nível** (veja a tabela abaixo). A máquina nunca enxerga a sua frota.
 - 💥 **Cinema no celular**: explosões com partículas, respingos, tela tremendo, vibração e som sintetizado.
 - 🌅 **Vitória e derrota em cena**: nascer do sol com fogos de artifício e estrelas por precisão; ou um navio em chamas afundando entre fumaça e brasas, tudo desenhado em Canvas 2D.
+- 🎼 **Trilha sonora composta em código**: fanfarra de vitória, réquiem de derrota e uma marcha de marinheiro que entra quando resta o último navio. Metais, cordas, tímpanos e sinos sintetizados com a Web Audio API, sem arquivos de áudio.
 - 🏆 **Pontuação e 10 troféus** (precisão, sequência de vitórias, nível Insano e mais). O progresso fica salvo no próprio aparelho.
 - 🎨 **3 temas** (Oceano, Patrulha noturna, Alvorada) e botão de som.
 - ❓ **Tutorial ilustrado** dentro do jogo.
@@ -109,7 +110,7 @@ docs/          imagens deste README
 batalha.init   serviço para OpenWrt
 fonte/         entrada do Tailwind (paleta) e CSS próprio das animações
 ferramentas/   script que compila o CSS
-publico/       estilo.css gerado, cenas.js (vitória e derrota) e placar.js (pontos e troféus)
+publico/       estilo.css gerado, cenas.js (vitória e derrota), musica.js (trilha sonora) e placar.js (pontos e troféus)
 ```
 
 ## 🔭 Próximos passos
